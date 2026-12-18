@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import { Row } from '../components/ui';
+import Wordmark from '../components/Wordmark';
 import { useApp } from '../state';
 import { useRecentPlaces } from '../hooks';
 import { C, R } from '../theme';
@@ -19,8 +20,7 @@ export default function HomeScreen({ onSearch, onDrive }) {
     <SafeAreaView style={styles.root} edges={['top']}>
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         <View style={styles.brandRow}>
-          <Text style={styles.brand}>moove</Text>
-          <View style={styles.brandDot} />
+          <Wordmark size={34} light />
         </View>
         {first ? <Text style={styles.hi}>Hi {first}, what are we mooving?</Text> : null}
 
@@ -58,7 +58,7 @@ export default function HomeScreen({ onSearch, onDrive }) {
               onPress={() => onSearch({ vehicleId: 'furniture', helpers: 2 })} />
             <Promo title="Clearing rubble?" text="Tippers for sand, rubble and garden refuse." cta="Get a tipper" icon="dump-truck"
               onPress={() => onSearch({ vehicleId: 'tipper' })} />
-            <Promo title="Got a bakkie?" text="Earn money mooving stuff in your free time." cta="Drive with Moove" icon="steering" onPress={onDrive} />
+            <Promo title="Got a bakkie?" text="Earn money mooving stuff in your free time." cta="Drive with Mooov" icon="steering" onPress={onDrive} />
           </View>
         </ScrollView>
       </ScrollView>
@@ -84,9 +84,7 @@ function Promo({ title, text, cta, icon, onPress, dark }) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
   body: { paddingHorizontal: 16, paddingBottom: 30 },
-  brandRow: { flexDirection: 'row', alignItems: 'flex-end', marginTop: 8, marginBottom: 6 },
-  brand: { fontSize: 30, fontWeight: '800', color: C.ink, letterSpacing: -1.2 },
-  brandDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: C.brand, marginLeft: 2, marginBottom: 8 },
+  brandRow: { flexDirection: 'row', marginTop: 10, marginBottom: 8 },
   hi: { fontSize: 15, color: C.sub, marginBottom: 14 },
   search: { flexDirection: 'row', alignItems: 'center', height: 56, borderRadius: R.pill, backgroundColor: C.tile, paddingLeft: 18, paddingRight: 8, marginTop: 8, marginBottom: 6 },
   searchText: { flex: 1, marginLeft: 12, fontSize: 19, fontWeight: '600', color: C.ink },

@@ -32,7 +32,7 @@ export default function ProfileSetup() {
     <SafeAreaView style={styles.root}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.body}>
-          <Text style={styles.h1}>Welcome to Moove</Text>
+          <Text style={styles.h1}>Welcome to Mooov</Text>
           <Text style={styles.sub}>What should drivers call you?</Text>
           <Field label="Your name" icon="account-outline" value={name} onChangeText={setName} placeholder="e.g. Thandi Mokoena" autoFocus autoCapitalize="words" />
           <Field

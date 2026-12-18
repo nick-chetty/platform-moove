@@ -67,7 +67,7 @@ export default function AccountScreen({ onDrive, onRide, onBank }) {
         ) : (
           <Pressable style={[styles.switchCard, { backgroundColor: C.ink }]} onPress={onDrive}>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.switchTitle, { color: '#fff' }]}>{driver ? 'Switch to driving' : 'Drive with Moove'}</Text>
+              <Text style={[styles.switchTitle, { color: '#fff' }]}>{driver ? 'Switch to driving' : 'Drive with Mooov'}</Text>
               <Text style={[styles.switchSub, { color: '#BDBDBD' }]}>{driver ? 'Go online and take jobs' : 'Got a bakkie or truck? Earn with it.'}</Text>
             </View>
             <Icon name="steering" size={34} color={C.brand} />

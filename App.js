@@ -3,6 +3,8 @@ import { View, Text, Pressable, StyleSheet, BackHandler } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as NativeSplash from 'expo-splash-screen';
 import * as Notifications from 'expo-notifications';
+import { useFonts, Fredoka_700Bold } from '@expo-google-fonts/fredoka';
+import { setBrandFontReady } from './src/components/Wordmark';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 
@@ -31,9 +33,13 @@ NativeSplash.preventAutoHideAsync().catch(() => {});
 
 export default function App() {
   const [splash, setSplash] = useState(true);
+  const [fontsLoaded, fontError] = useFonts({ Fredoka_700Bold });
+  const fontsDone = fontsLoaded || !!fontError;
+  setBrandFontReady(fontsLoaded);
   useEffect(() => {
-    NativeSplash.hideAsync().catch(() => {});
-  }, []);
+    if (fontsDone) NativeSplash.hideAsync().catch(() => {});
+  }, [fontsDone]);
+  if (!fontsDone) return null; // native splash stays up while the brand font loads
   return (
     <SafeAreaProvider>
       <StatusBar style={splash ? 'light' : 'dark'} />
@@ -243,7 +249,7 @@ function TabBar({ tabs, active, onChange }) {
 function NotConfigured() {
   return (
     <View style={styles.nc}>
-      <Text style={styles.ncTitle}>Moove isn't connected yet</Text>
+      <Text style={styles.ncTitle}>Mooov isn't connected yet</Text>
       <Text style={styles.ncText}>
         Copy .env.example to .env and add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_KEY from your Supabase project
         (Project Settings → API), then restart with npx expo start -c.

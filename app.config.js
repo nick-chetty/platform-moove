@@ -1,6 +1,6 @@
 // Expo config. Secrets/keys come from .env (local) or EAS environment variables (builds).
 export default () => ({
-  name: 'Moove',
+  name: 'Mooov',
   slug: 'moove',
   scheme: 'moove',
   version: '1.0.0',

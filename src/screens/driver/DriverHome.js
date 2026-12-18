@@ -232,7 +232,7 @@ export default function DriverHome() {
           <View style={{ paddingTop: online ? 0 : 30 }}>
             <Text style={styles.title}>{online ? 'Looking for mooves…' : "You're offline"}</Text>
             <Text style={styles.sub}>
-              {online ? `Requests for your ${vehicle?.name?.toLowerCase() || 'vehicle'} will pop up here. Keep Moove open.` : 'Tap GO to start getting mooves near you.'}
+              {online ? `Requests for your ${vehicle?.name?.toLowerCase() || 'vehicle'} will pop up here. Keep Mooov open.` : 'Tap GO to start getting mooves near you.'}
             </Text>
             <View style={styles.vehicleRow}>
               <Icon name={vehicle?.icon || 'truck'} size={28} color={C.ink} />

@@ -35,7 +35,7 @@ serve(async (req) => {
 
   const r = await route(pickup, dropoff);
   if (r.distance_km < 0.2) throw new HttpError(400, 'Pickup and drop-off are the same place');
-  if (r.distance_km > 500) throw new HttpError(400, 'That trip is too long for Moove right now');
+  if (r.distance_km > 500) throw new HttpError(400, 'That trip is too long for Mooov right now');
   const p = price(vt, settings, r.distance_km, helpers);
   const reference = method === 'card' ? `moove_${crypto.randomUUID().replace(/-/g, '')}` : null;
 

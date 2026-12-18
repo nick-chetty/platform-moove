@@ -1,4 +1,4 @@
-// Drivers add the bank account they get paid into. Only the last 4 digits are stored by Moove;
+// Drivers add the bank account they get paid into. Only the last 4 digits are stored by Mooov;
 // Paystack keeps the full details as a "transfer recipient".
 import { HttpError, json, readJson, requireUser, serve } from '../_shared/http.ts';
 import { paystack } from '../_shared/paystack.ts';

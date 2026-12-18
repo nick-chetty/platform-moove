@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import { supabase } from '../../lib/supabase';
 import { Button, Notice } from '../../components/ui';
+import Wordmark from '../../components/Wordmark';
 import { C, R } from '../../theme';
 
 /** "082 123 4567" / "27821234567" / "+27 82…" → "+27821234567" (South Africa by default). */
@@ -64,8 +65,7 @@ export default function AuthScreen() {
             </Pressable>
           ) : (
             <View style={styles.brandRow}>
-              <Text style={styles.brand}>moove</Text>
-              <View style={styles.dot} />
+              <Wordmark size={40} light />
             </View>
           )}
 
@@ -126,7 +126,7 @@ export default function AuthScreen() {
           ) : (
             <Button title="Verify" onPress={() => verify()} disabled={code.length < 6} loading={busy} />
           )}
-          <Text style={styles.fine}>By continuing you agree to Moove's Terms and Privacy Policy.</Text>
+          <Text style={styles.fine}>By continuing you agree to Mooov's Terms and Privacy Policy.</Text>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -137,8 +137,6 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
   body: { flex: 1, padding: 20 },
   brandRow: { flexDirection: 'row', alignItems: 'flex-end', marginTop: 12, marginBottom: 28 },
-  brand: { fontSize: 34, fontWeight: '800', color: C.ink, letterSpacing: -1.4 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.brand, marginLeft: 2, marginBottom: 9 },
   back: { width: 40, height: 40, justifyContent: 'center', marginBottom: 16 },
   h1: { fontSize: 28, fontWeight: '700', color: C.ink, letterSpacing: -0.5 },
   sub: { fontSize: 16, color: C.sub, marginTop: 6, marginBottom: 24 },

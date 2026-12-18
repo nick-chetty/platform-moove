@@ -76,7 +76,7 @@ export default function BankAccountScreen({ onBack }) {
             <>
               <Field label="Account number" icon="numeric" value={account} onChangeText={(t) => setAccount(t.replace(/\D/g, ''))} keyboardType="number-pad" style={{ marginTop: 16 }} />
               <Field label="Account holder name" icon="account-outline" value={holder} onChangeText={setHolder} autoCapitalize="words" style={{ marginTop: 16 }} />
-              <Text style={styles.fine}>Moove only keeps the last 4 digits. Your full details are stored securely by Paystack.</Text>
+              <Text style={styles.fine}>Mooov only keeps the last 4 digits. Your full details are stored securely by Paystack.</Text>
             </>
           ) : null}
           {error ? <Notice tone="error" text={error} style={{ marginTop: 16 }} /> : null}

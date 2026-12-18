@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
 
     if (rec.status === 'cancelled' && old?.driver_id) {
       const t = await tokenOf(old.driver_id);
-      if (t) messages.push({ to: t, title: 'Moove cancelled', body: 'The customer cancelled this moove.', data: { kind: 'job', booking_id: rec.id } });
+      if (t) messages.push({ to: t, title: 'Mooov cancelled', body: 'The customer cancelled this moove.', data: { kind: 'job', booking_id: rec.id } });
     }
 
     await sendPush(messages);

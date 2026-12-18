@@ -10,7 +10,7 @@ import { C, R, rands } from '../../theme';
 
 const KIND = {
   trip_earning: ['Card moove', 'cash-plus', C.green],
-  cash_commission: ['Moove fee on cash moove', 'cash-minus', C.ink],
+  cash_commission: ['Mooov fee on cash moove', 'cash-minus', C.ink],
   payout: ['Paid to your bank', 'bank-transfer-out', C.ink],
   adjustment: ['Adjustment', 'swap-horizontal', C.ink],
 };
@@ -48,7 +48,7 @@ export default function DriverEarnings({ onBank }) {
         ListHeaderComponent={
           <>
             <View style={styles.hero}>
-              <Text style={styles.heroLabel}>{balance < 0 ? 'You owe Moove' : 'Moove owes you'}</Text>
+              <Text style={styles.heroLabel}>{balance < 0 ? 'You owe Mooov' : 'Mooov owes you'}</Text>
               <Text style={styles.heroValue}>{balance == null ? '…' : rands(Math.abs(balance))}</Text>
               <View style={styles.heroRow}>
                 <Stat label="Mooves" value={String(trips)} />
@@ -57,7 +57,7 @@ export default function DriverEarnings({ onBank }) {
               </View>
             </View>
             {balance < 0 ? (
-              <Notice style={{ marginTop: 12 }} text="This is Moove's fee from cash mooves. It comes off your next card earnings." />
+              <Notice style={{ marginTop: 12 }} text="This is Mooov's fee from cash mooves. It comes off your next card earnings." />
             ) : null}
             <Pressable style={styles.bank} onPress={onBank}>
               <Icon name="bank-outline" size={22} color={C.ink} />

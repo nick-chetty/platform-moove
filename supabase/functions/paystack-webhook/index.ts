@@ -1,4 +1,4 @@
-// Paystack → Moove events. Signature-checked. Deployed without JWT verification.
+// Paystack → Mooov events. Signature-checked. Deployed without JWT verification.
 // Set this URL in Paystack: Settings → API Keys & Webhooks → Webhook URL.
 import { adminClient, env } from '../_shared/http.ts';
 import { confirmPayment, hmacSha512Hex, safeEqual } from '../_shared/paystack.ts';

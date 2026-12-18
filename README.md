@@ -1,6 +1,6 @@
-# Moove
+# Mooov
 
-Book a bakkie, van or truck to move big stuff: couches, fridges, a whole house, a load of rubble.
+Mooov (formerly Moove): book a bakkie, van or truck to move big stuff: couches, fridges, a whole house, a load of rubble.
 Drivers with their own vehicles sign up in the same app, go online, and take jobs.
 
 React Native (Expo) app + Supabase backend + Paystack payments + Google Maps.
