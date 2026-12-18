@@ -28,7 +28,7 @@ export default function DriverEarnings() {
         ) : (
           history.map((j) => (
             <View key={j.id} style={styles.row}>
-              <Icon name="check-circle" size={22} color={C.mint} />
+              <Icon name="check-circle" size={22} color={C.green} />
               <View style={{ flex: 1, marginLeft: 12 }}>
                 <Text style={styles.rowTitle} numberOfLines={1}>
                   {j.pickup.area} → {j.dropoff.area}

@@ -110,7 +110,7 @@ export default function TripScreen({ trip, onDone, onCancel }) {
             <View style={styles.stars}>
               {[1, 2, 3, 4, 5].map((n) => (
                 <Pressable key={n} onPress={() => setRating(n)} hitSlop={6}>
-                  <Icon name={n <= rating ? 'star' : 'star-outline'} size={38} color={C.sun} />
+                  <Icon name={n <= rating ? 'star' : 'star-outline'} size={38} color={C.ink} />
                 </Pressable>
               ))}
             </View>
@@ -174,8 +174,8 @@ function Timeline({ idx }) {
         const done = STAGES.indexOf(s.key) <= idx;
         return (
           <React.Fragment key={s.key}>
-            {i > 0 ? <View style={[styles.tlBar, done && { backgroundColor: C.primary }]} /> : null}
-            <View style={[styles.tlDot, done && { backgroundColor: C.primary }]}>
+            {i > 0 ? <View style={[styles.tlBar, done && { backgroundColor: C.ink }]} /> : null}
+            <View style={[styles.tlDot, done && { backgroundColor: C.ink }]}>
               <Icon name={s.icon} size={16} color={done ? '#fff' : C.faint} />
             </View>
           </React.Fragment>
@@ -188,7 +188,7 @@ function Timeline({ idx }) {
 function Action({ icon, label, onPress, danger }) {
   return (
     <Pressable onPress={onPress} style={styles.action}>
-      <View style={[styles.actionIcon, danger && { backgroundColor: '#FDECEC' }]}>
+      <View style={[styles.actionIcon, danger && { backgroundColor: C.dangerSoft }]}>
         <Icon name={icon} size={22} color={danger ? C.danger : C.ink} />
       </View>
       <Text style={[styles.actionLabel, danger && { color: C.danger }]}>{label}</Text>
@@ -224,12 +224,12 @@ const styles = StyleSheet.create({
   title: { fontSize: 24, fontWeight: '800', color: C.ink, letterSpacing: -0.4 },
   sub: { fontSize: 15, color: C.sub, marginTop: 4, marginBottom: 16 },
   searchWrap: { alignSelf: 'center', width: 110, height: 110, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
-  ring: { position: 'absolute', width: 110, height: 110, borderRadius: 55, backgroundColor: C.primary },
-  searchCore: { width: 64, height: 64, borderRadius: 32, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center' },
+  ring: { position: 'absolute', width: 110, height: 110, borderRadius: 55, backgroundColor: C.ink },
+  searchCore: { width: 64, height: 64, borderRadius: 32, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' },
   tl: { flexDirection: 'row', alignItems: 'center', marginBottom: 16 },
-  tlDot: { width: 32, height: 32, borderRadius: 16, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' },
+  tlDot: { width: 32, height: 32, borderRadius: 16, backgroundColor: C.tile, alignItems: 'center', justifyContent: 'center' },
   tlBar: { flex: 1, height: 3, backgroundColor: C.line, marginHorizontal: 4, borderRadius: 2 },
-  driverCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.bg, borderRadius: R.lg, padding: 14, marginBottom: 14 },
+  driverCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.tile, borderRadius: R.lg, padding: 14, marginBottom: 14 },
   avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
   avatarText: { color: '#fff', fontSize: 20, fontWeight: '800' },
   driverName: { fontSize: 16, fontWeight: '800', color: C.ink },
@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
   plate: { fontSize: 14, fontWeight: '800', color: C.ink, backgroundColor: C.sunSoft, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, overflow: 'hidden' },
   actions: { flexDirection: 'row', justifyContent: 'space-around' },
   action: { alignItems: 'center', width: 72 },
-  actionIcon: { width: 52, height: 52, borderRadius: 26, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' },
+  actionIcon: { width: 52, height: 52, borderRadius: 26, backgroundColor: C.tile, alignItems: 'center', justifyContent: 'center' },
   actionLabel: { marginTop: 6, fontSize: 12, fontWeight: '700', color: C.ink },
   rateLabel: { fontSize: 15, fontWeight: '700', color: C.ink, textAlign: 'center' },
   stars: { flexDirection: 'row', justifyContent: 'center', marginVertical: 12 },

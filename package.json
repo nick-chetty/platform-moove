@@ -1,13 +1,14 @@
 {
   "name": "moove",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "main": "index.js",
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "tunnel": "expo start --tunnel"
+    "tunnel": "expo start --tunnel",
+    "build:apk": "npx eas-cli build -p android --profile preview"
   },
   "dependencies": {
     "expo": "~54.0.0",
@@ -15,7 +16,8 @@
     "react": "19.1.0",
     "react-native": "0.81.4",
     "react-native-maps": "1.20.1",
-    "react-native-safe-area-context": "~5.6.0"
+    "react-native-safe-area-context": "~5.6.0",
+    "expo-splash-screen": "~31.0.10"
   },
   "devDependencies": {
     "@babel/core": "^7.25.0"

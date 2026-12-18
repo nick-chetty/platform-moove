@@ -43,6 +43,8 @@ export const ITEMS = [
 export const VEHICLES = [
   {
     id: 'bakkie',
+    fits: 'Couch, fridge or a few boxes',
+    eta: 4,
     name: 'Bakkie',
     blurb: '1-ton, a few big items',
     icon: 'car-pickup',
@@ -54,6 +56,8 @@ export const VEHICLES = [
   },
   {
     id: 'van',
+    fits: 'Bedroom or student move',
+    eta: 6,
     name: 'Panel van',
     blurb: 'Covered, keeps it dry',
     icon: 'van-utility',
@@ -65,6 +69,8 @@ export const VEHICLES = [
   },
   {
     id: 'flatbed',
+    fits: 'Long items, planks, sheds',
+    eta: 11,
     name: 'Flatbed',
     blurb: 'Long and awkward loads',
     icon: 'truck-flatbed',
@@ -76,6 +82,8 @@ export const VEHICLES = [
   },
   {
     id: 'furniture',
+    fits: 'Full house move',
+    eta: 14,
     name: 'Furniture truck',
     blurb: '4-ton, a full house move',
     icon: 'truck',
@@ -87,6 +95,8 @@ export const VEHICLES = [
   },
   {
     id: 'tipper',
+    fits: 'Rubble, sand, garden refuse',
+    eta: 18,
     name: 'Tipper truck',
     blurb: 'Rubble, sand, garden refuse',
     icon: 'dump-truck',

@@ -118,10 +118,10 @@ export default function DriverHome() {
             setOnline(!online);
             setRequest(null);
           }}
-          style={[styles.onlineBtn, online ? { backgroundColor: C.mint } : { backgroundColor: C.ink }]}
+          style={[styles.onlineBtn, online ? { backgroundColor: C.green } : { backgroundColor: C.ink }]}
         >
           <View style={[styles.onlineDot, { backgroundColor: online ? '#fff' : C.faint }]} />
-          <Text style={styles.onlineText}>{online ? 'Online' : 'Go online'}</Text>
+          <Text style={styles.onlineText}>{online ? 'Online' : 'Offline'}</Text>
         </Pressable>
       </View>
 
@@ -134,6 +134,11 @@ export default function DriverHome() {
 
       <View style={[styles.sheet, shadow]}>
         <View style={styles.grabber} />
+        {!online && !job ? (
+          <Pressable onPress={() => setOnline(true)} style={styles.go}>
+            <Text style={styles.goText}>GO</Text>
+          </Pressable>
+        ) : null}
 
         {job ? (
           <>
@@ -147,7 +152,7 @@ export default function DriverHome() {
               {job.helpers ? <Meta icon="account-group-outline" text="Loader booked" /> : null}
               <Meta icon="cash" text={money(job.payout)} />
             </View>
-            <Button title={JOB_STEPS[jobStep].btn} onPress={advance} variant={jobStep === 3 ? 'primary' : 'dark'} />
+            <Button title={JOB_STEPS[jobStep].btn} onPress={advance} variant={jobStep === 3 ? 'green' : 'primary'} />
           </>
         ) : request ? (
           <>
@@ -169,7 +174,7 @@ export default function DriverHome() {
               {request.helpers ? <Meta icon="account-group-outline" text="+1 loader" /> : null}
             </View>
             <View style={{ flexDirection: 'row' }}>
-              <Button title="Decline" variant="ghost" onPress={() => setRequest(null)} style={{ flex: 1, marginRight: 10 }} />
+              <Button title="Decline" variant="light" onPress={() => setRequest(null)} style={{ flex: 1, marginRight: 10 }} />
               <Button title="Accept" onPress={accept} style={{ flex: 2 }} />
             </View>
           </>
@@ -179,7 +184,7 @@ export default function DriverHome() {
             <Text style={styles.sub}>
               {online
                 ? `Requests that fit your ${vehicle.name.toLowerCase()} will pop up here.`
-                : 'Go online to start receiving requests near you.'}
+                : 'Tap GO to start getting mooves near you.'}
             </Text>
             <View style={styles.vehicleRow}>
               <View style={styles.vIcon}>
@@ -190,11 +195,11 @@ export default function DriverHome() {
                 <Text style={styles.sub2}>{driverProfile.plate}</Text>
               </View>
               <View style={styles.verified}>
-                <Icon name="check-decagram" size={14} color={C.mint} />
+                <Icon name="check-decagram" size={14} color={C.green} />
                 <Text style={styles.verifiedText}>Active</Text>
               </View>
             </View>
-            {!online ? <Button title="Go online" icon="power" variant="primary" onPress={() => setOnline(true)} /> : null}
+
           </>
         )}
       </View>
@@ -212,7 +217,7 @@ function JobRoute({ job, highlightDrop }) {
         </Text>
       </View>
       <View style={styles.routeRow}>
-        <View style={[styles.mSquare, { backgroundColor: C.primary }]} />
+        <View style={[styles.mSquare, { backgroundColor: C.ink }]} />
         <Text style={styles.routeText} numberOfLines={1}>
           {job.dropoff.name}, {job.dropoff.area}
         </Text>
@@ -246,7 +251,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: C.mint,
+    backgroundColor: C.green,
     borderRadius: R.pill,
     paddingHorizontal: 16,
     paddingVertical: 10,
@@ -263,16 +268,31 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingTop: 10,
   },
+  go: {
+    position: 'absolute',
+    top: -48,
+    left: '50%',
+    marginLeft: -40,
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: C.blue,
+    borderWidth: 5,
+    borderColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  goText: { color: '#fff', fontSize: 22, fontWeight: '800' },
   grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: C.line, marginBottom: 14 },
-  kicker: { fontSize: 12, fontWeight: '800', color: C.primary, letterSpacing: 0.8 },
+  kicker: { fontSize: 12, fontWeight: '800', color: C.ink, letterSpacing: 0.8 },
   title: { fontSize: 24, fontWeight: '800', color: C.ink, letterSpacing: -0.4, marginTop: 2 },
   sub: { fontSize: 14, color: C.sub, marginTop: 4, marginBottom: 14 },
   sub2: { fontSize: 13, color: C.sub, marginTop: 2 },
   reqHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   reqPay: { fontSize: 34, fontWeight: '800', color: C.ink, letterSpacing: -1 },
-  timer: { width: 52, height: 52, borderRadius: 26, borderWidth: 3, borderColor: C.primary, alignItems: 'center', justifyContent: 'center' },
-  timerText: { fontSize: 18, fontWeight: '800', color: C.primary },
-  route: { backgroundColor: C.bg, borderRadius: R.md, padding: 12, marginVertical: 12 },
+  timer: { width: 52, height: 52, borderRadius: 26, borderWidth: 3, borderColor: C.ink, alignItems: 'center', justifyContent: 'center' },
+  timerText: { fontSize: 18, fontWeight: '800', color: C.ink },
+  route: { backgroundColor: C.tile, borderRadius: R.md, padding: 12, marginVertical: 12 },
   routeRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 5 },
   routeText: { flex: 1, fontSize: 15, fontWeight: '700', color: C.ink },
   mDot: { width: 10, height: 10, borderRadius: 5, marginRight: 12 },
@@ -280,9 +300,9 @@ const styles = StyleSheet.create({
   jobMeta: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 14 },
   meta: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.sunSoft, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 5, marginRight: 6, marginBottom: 6, maxWidth: '100%' },
   metaText: { marginLeft: 5, fontSize: 13, fontWeight: '700', color: C.ink },
-  vehicleRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.bg, borderRadius: R.lg, padding: 12, marginBottom: 14 },
+  vehicleRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.tile, borderRadius: R.lg, padding: 12, marginBottom: 14 },
   vIcon: { width: 50, height: 50, borderRadius: 16, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
   vName: { fontSize: 16, fontWeight: '800', color: C.ink },
-  verified: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.mintSoft, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 },
-  verifiedText: { marginLeft: 4, fontSize: 12, fontWeight: '800', color: C.mint },
+  verified: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.greenSoft, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 },
+  verifiedText: { marginLeft: 4, fontSize: 12, fontWeight: '800', color: C.green },
 });

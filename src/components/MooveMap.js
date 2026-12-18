@@ -11,6 +11,19 @@ const DURBAN = {
   longitudeDelta: 0.22,
 };
 
+// Muted grey map like Uber (applies to Google Maps on Android).
+const MAP_STYLE = [
+  { elementType: 'geometry', stylers: [{ color: '#f5f5f5' }] },
+  { elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
+  { elementType: 'labels.text.fill', stylers: [{ color: '#616161' }] },
+  { elementType: 'labels.text.stroke', stylers: [{ color: '#f5f5f5' }] },
+  { featureType: 'poi', elementType: 'geometry', stylers: [{ color: '#eeeeee' }] },
+  { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#e5f2e5' }] },
+  { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#ffffff' }] },
+  { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#dadada' }] },
+  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#c9d8e6' }] },
+];
+
 const toLatLng = (p) => ({ latitude: p.lat, longitude: p.lng });
 
 export default function MooveMap({ pickup, dropoff, vehiclePos, vehicleIcon = 'truck', bottomPad = 320, style }) {
@@ -41,6 +54,7 @@ export default function MooveMap({ pickup, dropoff, vehiclePos, vehicleIcon = 't
       style={[StyleSheet.absoluteFill, style]}
       initialRegion={DURBAN}
       onMapReady={fit}
+      customMapStyle={MAP_STYLE}
       showsCompass={false}
       showsPointsOfInterest={false}
       toolbarEnabled={false}
@@ -61,7 +75,7 @@ export default function MooveMap({ pickup, dropoff, vehiclePos, vehicleIcon = 't
       ) : null}
       {dropoff ? (
         <Marker coordinate={toLatLng(dropoff)} title="Drop-off" description={dropoff.name} anchor={{ x: 0.5, y: 0.5 }}>
-          <View style={[styles.square, { backgroundColor: C.primary }]}>
+          <View style={[styles.square, { backgroundColor: C.ink }]}>
             <View style={styles.squareInner} />
           </View>
         </Marker>
@@ -102,7 +116,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: C.primary,
+    backgroundColor: C.ink,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 3,

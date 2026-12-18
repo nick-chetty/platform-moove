@@ -1,31 +1,39 @@
+// Uber-style: black & white, bold type, soft grey surfaces. One brand accent.
 export const C = {
-  primary: '#FF5A36',
-  primaryDark: '#E0451F',
-  primarySoft: '#FFE8E1',
-  ink: '#16161A',
-  sub: '#6B6B76',
-  faint: '#A3A3AD',
-  line: '#ECEAE6',
-  bg: '#F7F5F2',
+  ink: '#000000',
+  sub: '#5E5E5E',
+  faint: '#A6A6A6',
+  line: '#EEEEEE',
+  bg: '#FFFFFF',
+  tile: '#F3F3F3',
   card: '#FFFFFF',
-  mint: '#1FB58F',
-  mintSoft: '#DDF5EE',
-  sun: '#FFC23D',
-  sunSoft: '#FFF3D6',
-  danger: '#E5484D',
+  brand: '#FF5A36', // Moove orange, used sparingly
+  green: '#05A357',
+  greenSoft: '#E6F6EE',
+  blue: '#276EF1',
+  danger: '#E11900',
+  dangerSoft: '#FFEFED',
+  sunSoft: '#FFF6DB',
 };
 
-export const R = { sm: 10, md: 16, lg: 24, xl: 32, pill: 999 };
+export const R = { sm: 8, md: 12, lg: 16, xl: 24, pill: 999 };
 
 export const shadow = {
   shadowColor: '#000',
-  shadowOpacity: 0.08,
-  shadowRadius: 16,
-  shadowOffset: { width: 0, height: 6 },
-  elevation: 6,
+  shadowOpacity: 0.12,
+  shadowRadius: 18,
+  shadowOffset: { width: 0, height: 4 },
+  elevation: 8,
 };
 
 export function money(n) {
   const s = String(Math.round(n));
   return 'R' + s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}
+
+export function clockIn(minutes) {
+  const d = new Date(Date.now() + minutes * 60000);
+  const h = String(d.getHours()).padStart(2, '0');
+  const m = String(d.getMinutes()).padStart(2, '0');
+  return `${h}:${m}`;
 }

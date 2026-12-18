@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState } from 'react';
 const Ctx = createContext(null);
 
 export function StoreProvider({ children }) {
-  const [role, setRole] = useState(null); // 'customer' | 'driver'
+  const [mode, setMode] = useState('rider'); // 'rider' | 'driver'
   const [driverProfile, setDriverProfile] = useState(null);
   const [trips, setTrips] = useState([]); // customer history
   const [driverStats, setDriverStats] = useState({ earnings: 0, jobs: 0, history: [] });
@@ -19,8 +19,8 @@ export function StoreProvider({ children }) {
   return (
     <Ctx.Provider
       value={{
-        role,
-        setRole,
+        mode,
+        setMode,
         driverProfile,
         setDriverProfile,
         trips,
