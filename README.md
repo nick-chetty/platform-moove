@@ -1,59 +1,146 @@
 # Moove
 
-Book a bakkie, van or truck to move big stuff: couches, fridges, a whole house, or a load of rubble. Drivers with heavy-duty vehicles sign up and take jobs.
+Book a bakkie, van or truck to move big stuff: couches, fridges, a whole house, a load of rubble.
+Drivers with their own vehicles sign up in the same app, go online, and take jobs.
 
-This is a working **prototype** built with React Native + Expo. Bookings, drivers and payments are simulated on the phone, so you can click through the whole experience without a backend.
+React Native (Expo) app + Supabase backend + Paystack payments + Google Maps.
 
-## Test it on your phone
+## What's in here
 
-**Option 1: Expo Go (fastest, needs your laptop running)**
+```
+App.js, src/                 the phone app (customers and drivers)
+supabase/migrations/         database: tables, security rules, booking actions
+supabase/functions/          server code: maps, prices, bookings, Paystack, push, payouts
+supabase/tests/              security tests for the database (72 checks)
+admin/index.html             admin page: approve drivers, pay drivers, refunds
+```
 
-1. Install **Expo Go** from the Play Store or App Store.
-2. On your laptop (Node 20+):
+### How it works
+
+- **Customers** sign in with their phone number → **Where to?** → pick a vehicle (prices come from the server) → pay **cash** or **card** (Paystack) → watch the driver on the map → rate them.
+- **Drivers** use the same app: **Account → Drive with Moove**, add vehicle, registration and photos of licence + licence disc → an admin approves them → tap **GO** → accept a job → step through pickup, loading, drop-off.
+- **Money**: Moove keeps a platform fee (default 20%). Card mooves: Moove collects, then owes the driver their share. Cash mooves: the driver collects, then owes Moove the fee. Each driver has a balance; admins pay out positive balances to their bank with Paystack Transfers.
+- **Safety rules live in the database**: customers only see their own mooves; drivers only see open requests for their vehicle type, and a customer's phone only once they've accepted. Prices are always calculated on the server.
+
+---
+
+## Setup (about 45 minutes, once)
+
+You need: Node 20+, a free [Supabase](https://supabase.com) account, a [Google Cloud](https://console.cloud.google.com) account with billing, a [Paystack](https://paystack.com) account, and a free [Expo](https://expo.dev) account.
+
+### 1. Supabase project
+
+1. Create a project at supabase.com (pick the region closest to South Africa).
+2. Install the CLI and link it:
    ```bash
-   git clone -b moove-app https://github.com/nick-chetty/platform-moove
-   cd platform-moove
-   npm install
-   npx expo install expo@latest   # match the SDK your Expo Go supports
-   npx expo install --fix         # align native package versions
-   npx expo start
+   npm install -g supabase
+   supabase login
+   supabase link --project-ref YOUR-PROJECT-REF     # ref is in the project URL
+   supabase db push                                 # creates all tables, rules and the bucket
    ```
-3. Scan the QR code (Android: in Expo Go; iPhone: with the Camera app).
-   Different Wi-Fi? Use `npx expo start --tunnel`.
+3. **Phone sign-in**: Authentication → Sign In / Providers → **Phone** → enable.
+   - For testing (free): add **Test phone numbers**, e.g. `27820000001=123456`. Sign in with `082 000 0001` and code `123456`, no SMS sent.
+   - For real users: pick an SMS provider there (Twilio, MessageBird, Vonage or Textlocal) and paste its keys.
 
-**Option 2: A real installable Android app (APK you can send to testers)**
+### 2. Google Maps
+
+In Google Cloud → APIs & Services, enable **Places API (New)**, **Routes API**, **Geocoding API** and **Maps SDK for Android**. Create two API keys:
+- **Server key**: restrict to Places, Routes and Geocoding APIs. This one goes to Supabase (step 4).
+- **Android key**: restrict to *Android apps*, package `com.nickchetty.moove`. This one goes in the app's `.env`.
+
+> No key yet? The app still works: address search falls back to a list of Durban places and prices use straight-line distance.
+
+### 3. Paystack
+
+Dashboard → Settings → **API Keys & Webhooks**:
+- Copy the **secret key** (use the `sk_test_…` one while testing).
+- Set **Webhook URL** to `https://YOUR-PROJECT-REF.supabase.co/functions/v1/paystack-webhook`.
+
+Driver payouts use Paystack **Transfers**, which need your business verified with Paystack and money in your Paystack balance.
+
+### 4. Server secrets and functions
 
 ```bash
-npx eas-cli login                 # free Expo account
-npm run build:apk                 # = eas build -p android --profile preview
-```
-Expo builds it in the cloud (around 10–15 min) and gives you a link and QR code.
-Open it on any Android phone to install Moove with its own icon and splash screen.
-Share the link with friends to test. iPhone needs an Apple Developer account ($99/yr) and TestFlight.
+supabase secrets set \
+  GOOGLE_MAPS_SERVER_KEY=your-server-key \
+  PAYSTACK_SECRET_KEY=sk_test_xxx \
+  WEBHOOK_SECRET=$(openssl rand -hex 24)
 
-## How it works
-
-One app for everyone, like a simpler Uber:
-
-- **Customers** open the app → splash → **Where to?** → pick a place → **Choose a moove** (bakkie, panel van, flatbed, furniture truck, tipper) → live trip → rate.
-  Optional: tap what you're moving (couch, fridge…) and vehicles that are too small are greyed out. Add loaders with one tap.
-- **Drivers** use the same app: **Account → Drive with Moove**, fill in name, number, vehicle and registration, then tap **GO** to receive jobs, accept, and step through pickup → load → drop-off.
-
-## Structure
-
-```
-App.js                 splash, navigation, tab bar
-src/theme.js           colours, radii, money formatting
-src/data.js            Durban places, items, vehicles, pricing logic
-src/store.js           app state (rider/driver mode, trips, earnings)
-src/components/        buttons, pills, steppers, map
-assets/                app icon + splash image
-eas.json               installable APK build config
-src/screens/           every screen
+supabase functions deploy          # deploys all 9 functions
 ```
 
-## Next steps toward a real product
-- Backend (e.g. Supabase / Firebase) for accounts, bookings and real-time driver location
-- Google Places autocomplete + Directions API for real addresses and road routes
-- Payments (Yoco / PayFast / Peach)
-- Driver document uploads and verification
+Then add the push-notification webhook: Database → **Webhooks** → Create:
+- Table `bookings`, events **Insert** and **Update**
+- Type **Supabase Edge Function** → `booking-events`
+- HTTP header `x-webhook-secret` = the same WEBHOOK_SECRET you set above
+
+### 5. The app
+
+```bash
+git clone -b moove-app https://github.com/nick-chetty/platform-moove
+cd platform-moove
+cp .env.example .env      # fill in Supabase URL + anon/publishable key (Project Settings → API)
+npm install
+npx expo install --fix
+npx expo start
+```
+Scan the QR code with **Expo Go**. Sign in with your test number.
+
+### 6. Make yourself admin
+
+In Supabase → SQL editor (Supabase saves phones without the +):
+```sql
+update profiles set is_admin = true where phone = '27820000001';
+```
+Open `admin/index.html` in your browser (double-click it), paste the Supabase URL and key, and sign in with that number.
+
+### 7. Try the whole flow with two phones
+
+1. Phone A (driver): sign in → Account → **Drive with Moove** → submit.
+2. Admin page → **Approve**.
+3. Phone A: tap **GO**.
+4. Phone B (customer): **Where to?** → pick a place → choose the same vehicle type → **Book** (cash).
+5. Phone A gets the request → **Accept** → step through to **Complete delivery**. Phone B watches the truck move and rates the driver.
+
+---
+
+## Real installable app (APK)
+
+Expo Go can't receive push notifications on Android, so build the real app for proper testing:
+```bash
+npx eas-cli login
+npx eas-cli init                            # copy the projectId into .env as EAS_PROJECT_ID
+npx eas-cli env:create --environment preview --name EXPO_PUBLIC_SUPABASE_URL --value https://xxx.supabase.co --visibility plaintext
+npx eas-cli env:create --environment preview --name EXPO_PUBLIC_SUPABASE_KEY --value your-key --visibility plaintext
+npx eas-cli env:create --environment preview --name GOOGLE_MAPS_ANDROID_KEY --value your-android-key --visibility plaintext
+npx eas-cli env:create --environment preview --name EAS_PROJECT_ID --value your-project-id --visibility plaintext
+npm run build:apk
+```
+You get a link that installs Moove on any Android phone. Share it with test drivers.
+
+For Google Play / App Store: `npx eas-cli build --profile production`, then `eas submit` (Google Play $25 once; Apple $99/year).
+
+## Changing prices
+
+Supabase → Table editor:
+- `vehicle_types`: base fare and per-km price (in **cents**) per vehicle.
+- `settings`: platform fee %, loader price, minimum fare, search radius, how long requests wait before expiring.
+
+Changes apply instantly, no app update needed.
+
+## Testing the security rules
+
+```bash
+# with a local Postgres running (psql -h /tmp -U postgres works)
+supabase/tests/run.sh
+```
+
+## Before launching to the public
+
+- [ ] Real SMS provider set up (not just test numbers)
+- [ ] Paystack live keys + business verified for Transfers
+- [ ] Privacy policy (POPIA) and terms of service, linked from the sign-in screen
+- [ ] Goods-in-transit insurance and a background-check process for drivers
+- [ ] Google keys restricted as above; billing alerts set
+- [ ] Cancellation fee rules (currently free to cancel before loading)
+- [ ] Background location for drivers (currently tracked while the app is open)

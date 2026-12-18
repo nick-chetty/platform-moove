@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moove admin</title>
+<style>
+:root{--ink:#000;--sub:#5e5e5e;--line:#eee;--tile:#f3f3f3;--green:#05a357;--red:#e11900;--brand:#ff5a36}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 Inter,system-ui,-apple-system,sans-serif;color:var(--ink);background:#fff}
+header{display:flex;align-items:center;gap:16px;padding:16px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
+.logo{font-size:26px;font-weight:800;letter-spacing:-1px}.logo i{color:var(--brand);font-style:normal}
+nav{display:flex;gap:6px;flex:1}
+nav button,.btn{border:0;border-radius:999px;padding:9px 16px;font:600 14px inherit;background:var(--tile);cursor:pointer}
+nav button.on,.btn.dark{background:var(--ink);color:#fff}
+.btn.green{background:var(--green);color:#fff}.btn.red{background:#ffefed;color:var(--red)}
+.btn:disabled{opacity:.4;cursor:default}
+main{max-width:1200px;margin:0 auto;padding:24px}
+h1{font-size:30px;margin:0 0 4px;letter-spacing:-.6px}
+.sub{color:var(--sub);margin:0 0 20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:24px}
+.stat{background:var(--tile);border-radius:16px;padding:16px}.stat b{display:block;font-size:26px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--sub);font-weight:600;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.pill{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;background:var(--tile)}
+.pill.pending{background:#fff6db}.pill.approved,.pill.delivered,.pill.paid{background:#e6f6ee;color:var(--green)}
+.pill.suspended,.pill.cancelled,.pill.expired,.pill.refund_pending{background:#ffefed;color:var(--red)}
+.docs a{margin-right:8px;color:#276ef1}
+.card{max-width:420px;margin:60px auto;padding:28px;border:1px solid var(--line);border-radius:20px}
+input{width:100%;font:16px inherit;padding:12px 14px;border-radius:12px;border:0;background:var(--tile);margin:6px 0 12px}
+#msg{min-height:20px;color:var(--red);font-weight:600}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">moove<i>.</i> admin</div>
+  <nav id="nav" class="hidden">
+    <button data-tab="drivers" class="on">Drivers</button>
+    <button data-tab="bookings">Bookings</button>
+  </nav>
+  <button id="signout" class="btn hidden">Sign out</button>
+</header>
+
+<main>
+  <section id="setup" class="card hidden">
+    <h1>Connect to Supabase</h1>
+    <p class="sub">From Supabase → Project Settings → API. Saved in this browser only.</p>
+    <label>Project URL<input id="url" placeholder="https://xxxx.supabase.co"></label>
+    <label>Anon / publishable key<input id="key"></label>
+    <button class="btn dark" id="saveCfg">Save</button>
+  </section>
+
+  <section id="login" class="card hidden">
+    <h1>Admin sign in</h1>
+    <p class="sub">Use the phone number of an admin account.</p>
+    <label>Phone<input id="phone" placeholder="082 123 4567" inputmode="tel"></label>
+    <label id="codeWrap" class="hidden">SMS code<input id="code" inputmode="numeric" maxlength="6"></label>
+    <button class="btn dark" id="loginBtn">Send code</button>
+  </section>
+
+  <section id="drivers" class="hidden">
+    <h1>Drivers</h1>
+    <p class="sub">Approve new drivers after checking their documents. Pay out positive balances weekly.</p>
+    <div class="stats" id="driverStats"></div>
+    <div class="scroll"><table><thead><tr>
+      <th>Driver</th><th>Vehicle</th><th>Status</th><th>Documents</th><th>Bank</th><th>Balance</th><th></th>
+    </tr></thead><tbody id="driverRows"></tbody></table></div>
+  </section>
+
+  <section id="bookings" class="hidden">
+    <h1>Bookings</h1>
+    <p class="sub">Latest 100. Refunds that failed automatically show a Refund button.</p>
+    <div class="stats" id="bookingStats"></div>
+    <div class="scroll"><table><thead><tr>
+      <th>When</th><th>Route</th><th>Vehicle</th><th>Status</th><th>Price</th><th>Payment</th><th></th>
+    </tr></thead><tbody id="bookingRows"></tbody></table></div>
+  </section>
+  <p id="msg"></p>
+</main>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm';
+
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const R = (c) => 'R' + Math.round((c || 0) / 100).toLocaleString('en-ZA');
+const show = (...ids) => ['setup', 'login', 'drivers', 'bookings'].forEach((s) => $(s).classList.toggle('hidden', !ids.includes(s)));
+const say = (t) => { $('msg').textContent = t || ''; };
+const phoneE164 = (s) => { const d = s.replace(/[^\d+]/g, ''); return d.startsWith('+') ? d : d.startsWith('27') ? '+' + d : '+27' + d.replace(/^0/, ''); };
+
+let cfg = null;
+try { cfg = JSON.parse(localStorage.getItem('moove.admin.cfg')); } catch {}
+if (!cfg) { show('setup'); }
+$('saveCfg').onclick = () => {
+  localStorage.setItem('moove.admin.cfg', JSON.stringify({ url: $('url').value.trim(), key: $('key').value.trim() }));
+  location.reload();
+};
+if (!cfg) throw new Error('not configured');
+
+const sb = createClient(cfg.url, cfg.key);
+let tab = 'drivers';
+
+async function start() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { show('login'); return; }
+  const { data: isAdmin } = await sb.rpc('is_admin');
+  if (!isAdmin) { show('login'); say('This account is not an admin. In Supabase run: update profiles set is_admin = true where phone = \'27…\';'); return; }
+  $('nav').classList.remove('hidden'); $('signout').classList.remove('hidden');
+  render();
+}
+
+$('loginBtn').onclick = async () => {
+  say('');
+  const phone = phoneE164($('phone').value);
+  if ($('codeWrap').classList.contains('hidden')) {
+    const { error } = await sb.auth.signInWithOtp({ phone });
+    if (error) return say(error.message);
+    $('codeWrap').classList.remove('hidden'); $('loginBtn').textContent = 'Verify';
+  } else {
+    const { error } = await sb.auth.verifyOtp({ phone, token: $('code').value.trim(), type: 'sms' });
+    if (error) return say(error.message);
+    start();
+  }
+};
+$('signout').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+$('nav').onclick = (e) => {
+  const t = e.target.dataset.tab; if (!t) return;
+  tab = t; document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t)); render();
+};
+
+async function render() { say(''); tab === 'drivers' ? renderDrivers() : renderBookings(); }
+
+async function renderDrivers() {
+  show('drivers');
+  const { data, error } = await sb.rpc('admin_driver_overview');
+  if (error) return say(error.message);
+  const owed = data.filter((d) => d.balance_cents > 0).reduce((s, d) => s + d.balance_cents, 0);
+  $('driverStats').innerHTML = [
+    ['Waiting for approval', data.filter((d) => d.status === 'pending').length],
+    ['Approved', data.filter((d) => d.status === 'approved').length],
+    ['Online now', data.filter((d) => d.online).length],
+    ['Owed to drivers', R(owed)],
+  ].map(([l, v]) => `<div class="stat">${esc(l)}<b>${esc(v)}</b></div>`).join('');
+
+  const rows = await Promise.all(data.map(async (d) => {
+    const docs = await Promise.all(Object.entries(d.docs || {}).map(async ([k, path]) => {
+      const { data: s } = await sb.storage.from('driver-docs').createSignedUrl(path, 600);
+      return s ? `<a href="${esc(s.signedUrl)}" target="_blank" rel="noopener">${esc(k)}</a>` : esc(k);
+    }));
+    return `<tr>
+      <td><b>${esc(d.full_name || '—')}</b><br><span style="color:var(--sub)">${esc(d.phone)}</span></td>
+      <td>${esc(d.vehicle_type)}<br>${esc(d.plate)}</td>
+      <td><span class="pill ${esc(d.status)}">${esc(d.status)}</span>${d.online ? ' <span class="pill approved">online</span>' : ''}<br>★ ${esc(Number(d.rating).toFixed(1))}</td>
+      <td class="docs">${docs.join('') || '—'}</td>
+      <td>${d.account_last4 ? esc(d.bank_name) + ' ••' + esc(d.account_last4) : '—'}</td>
+      <td style="color:${d.balance_cents < 0 ? 'var(--red)' : 'inherit'}"><b>${esc(R(d.balance_cents))}</b></td>
+      <td style="white-space:nowrap">
+        ${d.status !== 'approved' ? `<button class="btn green" data-act="approve" data-id="${esc(d.driver_id)}">Approve</button>` : ''}
+        ${d.status !== 'suspended' ? `<button class="btn red" data-act="suspend" data-id="${esc(d.driver_id)}">Suspend</button>` : ''}
+        ${d.balance_cents >= 1000 && d.has_recipient ? `<button class="btn dark" data-act="payout" data-id="${esc(d.driver_id)}" data-amt="${esc(d.balance_cents)}">Pay ${esc(R(d.balance_cents))}</button>` : ''}
+      </td></tr>`;
+  }));
+  $('driverRows').innerHTML = rows.join('') || '<tr><td colspan="7">No drivers yet.</td></tr>';
+}
+
+async function renderBookings() {
+  show('bookings');
+  const { data, error } = await sb.from('bookings').select('*').order('created_at', { ascending: false }).limit(100);
+  if (error) return say(error.message);
+  const done = data.filter((b) => b.status === 'delivered');
+  $('bookingStats').innerHTML = [
+    ['Live now', data.filter((b) => ['requested', 'accepted', 'arrived', 'loading', 'in_transit'].includes(b.status)).length],
+    ['Delivered', done.length],
+    ['Revenue (delivered)', R(done.reduce((s, b) => s + b.price_cents, 0))],
+    ['Moove fee', R(done.reduce((s, b) => s + b.price_cents - b.driver_payout_cents, 0))],
+  ].map(([l, v]) => `<div class="stat">${esc(l)}<b>${esc(v)}</b></div>`).join('');
+  $('bookingRows').innerHTML = data.map((b) => `<tr>
+    <td>${esc(new Date(b.created_at).toLocaleString('en-ZA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</td>
+    <td>${esc(b.pickup_address.split(',')[0])} → ${esc(b.dropoff_address.split(',')[0])}<br><span style="color:var(--sub)">${esc(b.distance_km)} km${b.helpers ? ' · ' + esc(b.helpers) + ' loaders' : ''}</span></td>
+    <td>${esc(b.vehicle_type)}</td>
+    <td><span class="pill ${esc(b.status)}">${esc(b.status.replace('_', ' '))}</span></td>
+    <td>${esc(R(b.price_cents))}</td>
+    <td>${esc(b.payment_method)} · <span class="pill ${esc(b.payment_status)}">${esc(b.payment_status.replace('_', ' '))}</span></td>
+    <td>${b.payment_status === 'refund_pending' ? `<button class="btn red" data-act="refund" data-id="${esc(b.id)}">Refund</button>` : ''}</td>
+  </tr>`).join('') || '<tr><td colspan="7">No bookings yet.</td></tr>';
+}
+
+async function callFn(name, body) {
+  const { data, error } = await sb.functions.invoke(name, { body });
+  if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch {} throw new Error(m); }
+  return data;
+}
+
+document.body.addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const { act, id, amt } = b.dataset;
+  if (act === 'payout' && !confirm(`Pay ${R(+amt)} to this driver's bank account?`)) return;
+  if (act === 'suspend' && !confirm('Suspend this driver? They go offline immediately.')) return;
+  b.disabled = true; say('');
+  try {
+    if (act === 'approve' || act === 'suspend') {
+      const { error } = await sb.rpc('admin_set_driver_status', { p_driver: id, p_status: act === 'approve' ? 'approved' : 'suspended' });
+      if (error) throw error;
+    } else if (act === 'payout') {
+      const r = await callFn('payout-driver', { driver_id: id }); say(`Payout ${R(r.amount_cents)} ${r.status}.`);
+    } else if (act === 'refund') {
+      const r = await callFn('cancel-booking', { booking_id: id }); say(r.booking.payment_status === 'refunded' ? 'Refunded.' : 'Refund still pending, check Paystack.');
+    }
+    render();
+  } catch (err) { say(err.message); b.disabled = false; }
+});
+
+start();
+</script>
+</body>
+</html>

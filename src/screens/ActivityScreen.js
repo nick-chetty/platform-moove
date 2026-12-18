@@ -1,49 +1,64 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { View, Text, StyleSheet, FlatList, Pressable, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
-import { useStore } from '../store';
-import { C, R, money } from '../theme';
+import { supabase } from '../lib/supabase';
+import { LIVE, placeFromBooking } from '../lib/api';
+import { STATUS_LABEL, describeItems } from '../data';
+import { useApp } from '../state';
+import { C, R, rands } from '../theme';
 
-export default function ActivityScreen() {
-  const { trips } = useStore();
+export default function ActivityScreen({ onOpen }) {
+  const { userId, vehicles } = useApp();
+  const [rows, setRows] = useState(null);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const load = useCallback(async () => {
+    const { data } = await supabase.from('bookings').select('*').eq('customer_id', userId).order('created_at', { ascending: false }).limit(50);
+    setRows(data ?? []);
+  }, [userId]);
+
+  useEffect(() => { load(); }, [load]);
+
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <Text style={styles.h1}>Activity</Text>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 4 }}>
-        {trips.length === 0 ? (
+      <FlatList
+        data={rows ?? []}
+        keyExtractor={(b) => b.id}
+        contentContainerStyle={{ padding: 16, paddingTop: 4 }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
+        ListEmptyComponent={rows ? (
           <View style={styles.empty}>
             <Icon name="truck-outline" size={56} color={C.faint} />
             <Text style={styles.emptyTitle}>No mooves yet</Text>
             <Text style={styles.emptySub}>Your bookings will show up here.</Text>
           </View>
-        ) : (
-          trips.map((t) => (
-            <View key={t.id} style={styles.card}>
+        ) : null}
+        renderItem={({ item: b }) => {
+          const v = vehicles.find((x) => x.id === b.vehicle_type);
+          const bad = ['cancelled', 'expired'].includes(b.status);
+          const live = LIVE.includes(b.status);
+          const date = new Date(b.created_at);
+          return (
+            <Pressable style={styles.card} onPress={() => (live || (b.status === 'delivered' && !b.customer_rating)) && onOpen(b.id)}>
               <View style={styles.iconWrap}>
-                <Icon name={t.vehicle.icon} size={26} color={C.ink} />
+                <Icon name={v?.icon || 'truck'} size={26} color={C.ink} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.route} numberOfLines={1}>
-                  {t.pickup.area} → {t.dropoff.area}
-                </Text>
+                <Text style={styles.route} numberOfLines={1}>{placeFromBooking(b, 'dropoff').name}</Text>
                 <Text style={styles.items} numberOfLines={1}>
-                  {t.itemsText}
+                  {date.toLocaleDateString('en-ZA', { day: 'numeric', month: 'short' })} · {describeItems(b.items) || v?.name}
                 </Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}>
-                  <View style={[styles.badge, t.status === 'Cancelled' && styles.badgeOff]}>
-                    <Text style={[styles.badgeText, t.status === 'Cancelled' && { color: C.danger }]}>{t.status}</Text>
-                  </View>
-                  {t.rating && t.status === 'Delivered' ? (
-                    <Text style={styles.meta}>  ★ {t.rating}</Text>
-                  ) : null}
+                <View style={[styles.badge, bad && { backgroundColor: C.dangerSoft }, live && { backgroundColor: C.ink }]}>
+                  <Text style={[styles.badgeText, bad && { color: C.danger }, live && { color: '#fff' }]}>{STATUS_LABEL[b.status]}</Text>
                 </View>
               </View>
-              <Text style={styles.price}>{t.status === 'Cancelled' ? money(0) : money(t.total)}</Text>
-            </View>
-          ))
-        )}
-      </ScrollView>
+              <Text style={[styles.price, bad && { color: C.faint, textDecorationLine: 'line-through' }]}>{rands(b.price_cents)}</Text>
+            </Pressable>
+          );
+        }}
+      />
     </SafeAreaView>
   );
 }
@@ -54,22 +69,11 @@ const styles = StyleSheet.create({
   empty: { alignItems: 'center', marginTop: 80 },
   emptyTitle: { fontSize: 18, fontWeight: '800', color: C.ink, marginTop: 12 },
   emptySub: { fontSize: 14, color: C.sub, marginTop: 4 },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    borderRadius: R.lg,
-    padding: 14,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: C.line,
-  },
-  iconWrap: { width: 52, height: 52, borderRadius: 18, backgroundColor: C.tile, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
-  route: { fontSize: 15, fontWeight: '800', color: C.ink },
+  card: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.line },
+  iconWrap: { width: 56, height: 56, borderRadius: R.md, backgroundColor: C.tile, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  route: { fontSize: 16, fontWeight: '700', color: C.ink },
   items: { fontSize: 13, color: C.sub, marginTop: 2 },
-  badge: { backgroundColor: C.greenSoft, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 },
-  badgeOff: { backgroundColor: C.dangerSoft },
+  badge: { alignSelf: 'flex-start', backgroundColor: C.greenSoft, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2, marginTop: 6 },
   badgeText: { fontSize: 11, fontWeight: '800', color: C.green },
-  meta: { fontSize: 13, color: C.sub, fontWeight: '600' },
-  price: { fontSize: 16, fontWeight: '800', color: C.ink, marginLeft: 8 },
+  price: { fontSize: 16, fontWeight: '700', color: C.ink, marginLeft: 8 },
 });

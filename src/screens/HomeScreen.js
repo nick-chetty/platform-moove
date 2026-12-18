@@ -3,14 +3,17 @@ import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import { Row } from '../components/ui';
+import { useApp } from '../state';
+import { useRecentPlaces } from '../hooks';
 import { C, R } from '../theme';
-import { PLACES, VEHICLES } from '../data';
 
+const TILE_LABEL = { bakkie: 'Bakkie', van: 'Van', flatbed: 'Flatbed', furniture: 'Truck', tipper: 'Tipper' };
 const TILES = ['bakkie', 'van', 'furniture', 'tipper'];
-const TILE_LABEL = { bakkie: 'Bakkie', van: 'Van', furniture: 'Truck', tipper: 'Tipper' };
 
 export default function HomeScreen({ onSearch, onDrive }) {
-  const recent = [PLACES[2], PLACES[0]];
+  const { profile, vehicles } = useApp();
+  const recents = useRecentPlaces(3);
+  const first = (profile?.full_name || '').split(' ')[0];
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
@@ -19,6 +22,7 @@ export default function HomeScreen({ onSearch, onDrive }) {
           <Text style={styles.brand}>moove</Text>
           <View style={styles.brandDot} />
         </View>
+        {first ? <Text style={styles.hi}>Hi {first}, what are we mooving?</Text> : null}
 
         <Pressable style={styles.search} onPress={() => onSearch({})}>
           <Icon name="magnify" size={24} color={C.ink} />
@@ -26,63 +30,35 @@ export default function HomeScreen({ onSearch, onDrive }) {
           <View style={styles.now}>
             <Icon name="clock-time-four" size={16} color={C.ink} />
             <Text style={styles.nowText}>Now</Text>
-            <Icon name="chevron-down" size={16} color={C.ink} />
           </View>
         </Pressable>
 
-        {recent.map((p, i) => (
-          <Row
-            key={p.id}
-            icon="clock-outline"
-            title={p.name}
-            subtitle={p.area}
-            last={i === recent.length - 1}
-            onPress={() => onSearch({ dropoff: p })}
-          />
+        {recents.map((p, i) => (
+          <Row key={p.id} icon="clock-outline" title={p.name} subtitle={p.area} last={i === recents.length - 1} onPress={() => onSearch({ dropoff: p })} />
         ))}
 
-        <View style={styles.sectionHead}>
-          <Text style={styles.h2}>Suggestions</Text>
-        </View>
+        <Text style={[styles.h2, { marginTop: 22, marginBottom: 12 }]}>Suggestions</Text>
         <View style={styles.tiles}>
-          {TILES.map((id) => {
-            const v = VEHICLES.find((x) => x.id === id);
-            return (
-              <Pressable key={id} style={styles.tileWrap} onPress={() => onSearch({ vehicleId: id })}>
+          {TILES.map((id) => vehicles.find((v) => v.id === id))
+            .filter(Boolean)
+            .map((v) => (
+              <Pressable key={v.id} style={styles.tileWrap} onPress={() => onSearch({ vehicleId: v.id })}>
                 <View style={styles.tile}>
                   <Icon name={v.icon} size={40} color={C.ink} />
                 </View>
-                <Text style={styles.tileLabel}>{TILE_LABEL[id]}</Text>
+                <Text style={styles.tileLabel}>{TILE_LABEL[v.id] || v.name}</Text>
               </Pressable>
-            );
-          })}
+            ))}
         </View>
 
         <Text style={[styles.h2, { marginTop: 26, marginBottom: 12 }]}>Ways to moove</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }}>
           <View style={{ flexDirection: 'row', paddingHorizontal: 16 }}>
-            <Promo
-              dark
-              title="Moving house?"
-              text="Furniture truck + 2 loaders. They carry, you relax."
-              cta="Book now"
-              icon="home-export-outline"
-              onPress={() => onSearch({ vehicleId: 'furniture', helpers: 2 })}
-            />
-            <Promo
-              title="Clearing rubble?"
-              text="Tippers for sand, rubble and garden refuse."
-              cta="Get a tipper"
-              icon="dump-truck"
-              onPress={() => onSearch({ vehicleId: 'tipper' })}
-            />
-            <Promo
-              title="Got a bakkie?"
-              text="Earn money mooving stuff in your free time."
-              cta="Drive with Moove"
-              icon="steering"
-              onPress={onDrive}
-            />
+            <Promo dark title="Moving house?" text="Furniture truck + 2 loaders. They carry, you relax." cta="Book now" icon="home-export-outline"
+              onPress={() => onSearch({ vehicleId: 'furniture', helpers: 2 })} />
+            <Promo title="Clearing rubble?" text="Tippers for sand, rubble and garden refuse." cta="Get a tipper" icon="dump-truck"
+              onPress={() => onSearch({ vehicleId: 'tipper' })} />
+            <Promo title="Got a bakkie?" text="Earn money mooving stuff in your free time." cta="Drive with Moove" icon="steering" onPress={onDrive} />
           </View>
         </ScrollView>
       </ScrollView>
@@ -108,41 +84,18 @@ function Promo({ title, text, cta, icon, onPress, dark }) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
   body: { paddingHorizontal: 16, paddingBottom: 30 },
-  brandRow: { flexDirection: 'row', alignItems: 'flex-end', marginTop: 8, marginBottom: 16 },
+  brandRow: { flexDirection: 'row', alignItems: 'flex-end', marginTop: 8, marginBottom: 6 },
   brand: { fontSize: 30, fontWeight: '800', color: C.ink, letterSpacing: -1.2 },
   brandDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: C.brand, marginLeft: 2, marginBottom: 8 },
-  search: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    height: 56,
-    borderRadius: R.pill,
-    backgroundColor: C.tile,
-    paddingLeft: 18,
-    paddingRight: 8,
-    marginBottom: 6,
-  },
+  hi: { fontSize: 15, color: C.sub, marginBottom: 14 },
+  search: { flexDirection: 'row', alignItems: 'center', height: 56, borderRadius: R.pill, backgroundColor: C.tile, paddingLeft: 18, paddingRight: 8, marginTop: 8, marginBottom: 6 },
   searchText: { flex: 1, marginLeft: 12, fontSize: 19, fontWeight: '600', color: C.ink },
-  now: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    borderRadius: R.pill,
-    paddingHorizontal: 12,
-    height: 40,
-  },
-  nowText: { marginHorizontal: 6, fontWeight: '600', fontSize: 15, color: C.ink },
-  sectionHead: { marginTop: 22, marginBottom: 12 },
+  now: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderRadius: R.pill, paddingHorizontal: 12, height: 40 },
+  nowText: { marginLeft: 6, fontWeight: '600', fontSize: 15, color: C.ink },
   h2: { fontSize: 20, fontWeight: '700', color: C.ink },
   tiles: { flexDirection: 'row', justifyContent: 'space-between' },
   tileWrap: { width: '23%', alignItems: 'center' },
-  tile: {
-    width: '100%',
-    aspectRatio: 1,
-    borderRadius: R.lg,
-    backgroundColor: C.tile,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  tile: { width: '100%', aspectRatio: 1, borderRadius: R.lg, backgroundColor: C.tile, alignItems: 'center', justifyContent: 'center' },
   tileLabel: { marginTop: 6, fontSize: 13, fontWeight: '600', color: C.ink },
   promo: { width: 250, borderRadius: R.lg, padding: 18, marginRight: 12 },
   promoTitle: { fontSize: 19, fontWeight: '700', marginTop: 14 },

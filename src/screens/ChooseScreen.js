@@ -1,76 +1,99 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView, Dimensions } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { View, Text, StyleSheet, Pressable, ScrollView, Dimensions, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import MooveMap from '../components/MooveMap';
-import { Button, Pill, RoundButton, Stepper, Grabber } from '../components/ui';
-import { C, R, shadow, money, clockIn } from '../theme';
-import {
-  ITEMS,
-  VEHICLES,
-  HELPER_PRICE,
-  distanceKm,
-  estimatePrice,
-  loadSummary,
-  vehicleFits,
-  recommendVehicle,
-  describeCart,
-} from '../data';
+import { Button, Notice, Pill, RoundButton, Stepper, Grabber } from '../components/ui';
+import { C, R, shadow, rands, clockIn } from '../theme';
+import { ITEMS, loadSummary, vehicleFits, recommendVehicle } from '../data';
+import { addressOf, decodePolyline, fn } from '../lib/api';
+import { openCheckout, paymentReturnUrl } from '../lib/payments';
+import { useApp } from '../state';
 
 const ITEM_PILLS = ['couch', 'bed', 'fridge', 'washer', 'wardrobe', 'boxes', 'rubble', 'garden'];
-const PAY = [
-  { id: 'cash', label: 'Cash', icon: 'cash' },
-  { id: 'card', label: 'Card', icon: 'credit-card-outline' },
-  { id: 'eft', label: 'Instant EFT', icon: 'bank-outline' },
-];
 const SHEET = 0.62;
 
-export default function ChooseScreen({ pickup, dropoff, initialVehicleId, initialHelpers = 0, onBack, onConfirm }) {
+export default function ChooseScreen({ pickup, dropoff, initialVehicleId, initialHelpers = 0, onBack, onBooked, onNeedEmail }) {
   const insets = useSafeAreaInsets();
-  const [vehicleId, setVehicleId] = useState(initialVehicleId || 'bakkie');
+  const { vehicles, profile } = useApp();
+  const [vehicleId, setVehicleId] = useState(initialVehicleId || vehicles[0]?.id);
   const [cart, setCart] = useState({});
   const [helpers, setHelpers] = useState(initialHelpers);
-  const [payIdx, setPayIdx] = useState(0);
+  const [pay, setPay] = useState('cash');
+  const [quote, setQuote] = useState(null);
+  const [loadingQuote, setLoadingQuote] = useState(true);
+  const [booking, setBooking] = useState(false);
+  const [error, setError] = useState(null);
 
-  const km = distanceKm(pickup, dropoff);
+  // Prices come from the server (same maths it uses when you book).
+  useEffect(() => {
+    let alive = true;
+    setLoadingQuote(true);
+    const t = setTimeout(async () => {
+      try {
+        const q = await fn('quote', { pickup, dropoff, helpers });
+        if (alive) { setQuote(q); setError(null); }
+      } catch (e) {
+        if (alive) setError(e.message);
+      } finally {
+        if (alive) setLoadingQuote(false);
+      }
+    }, 250);
+    return () => { alive = false; clearTimeout(t); };
+  }, [pickup, dropoff, helpers]);
+
+  const route = useMemo(() => decodePolyline(quote?.route?.polyline), [quote]);
   const load = loadSummary(cart);
-  const vehicle = VEHICLES.find((v) => v.id === vehicleId);
-  const fits = vehicleFits(vehicle, load);
-  const pay = PAY[payIdx];
-  const tripMin = Math.round(km * 1.6);
+  const vehicle = vehicles.find((v) => v.id === vehicleId) || vehicles[0];
+  const optionFor = (id) => quote?.options?.find((o) => o.vehicle_type === id);
+  const selected = vehicle ? optionFor(vehicle.id) : null;
+  const tripMin = quote?.route?.duration_min ?? 0;
 
   const toggleItem = (id) => {
     const next = { ...cart, [id]: cart[id] ? 0 : 1 };
     setCart(next);
     const nl = loadSummary(next);
-    if (nl.count && !vehicleFits(vehicle, nl)) setVehicleId(recommendVehicle(nl).id);
+    if (nl.count && vehicle && !vehicleFits(vehicle, nl)) setVehicleId(recommendVehicle(nl, vehicles).id);
   };
 
-  const confirm = () =>
-    onConfirm({
-      id: String(Date.now()),
-      pickup,
-      dropoff,
-      km,
-      vehicle,
-      helpers,
-      cart,
-      itemsText: describeCart(cart) || vehicle.fits,
-      pay: pay.id,
-      total: estimatePrice(vehicle, km, helpers, false),
-      createdAt: new Date().toISOString(),
-    });
+  const book = async () => {
+    if (pay === 'card' && !profile?.email) {
+      setError('Add your email in Account to pay by card (Paystack sends the receipt there).');
+      onNeedEmail && onNeedEmail();
+      return;
+    }
+    setBooking(true);
+    setError(null);
+    try {
+      const { booking: b } = await fn('create-booking', {
+        pickup: { lat: pickup.lat, lng: pickup.lng, address: addressOf(pickup) },
+        dropoff: { lat: dropoff.lat, lng: dropoff.lng, address: addressOf(dropoff) },
+        vehicle_type: vehicle.id,
+        helpers,
+        items: cart,
+        payment_method: pay,
+        return_url: paymentReturnUrl(),
+      });
+      if (b.payment_method === 'card' && b.paystack_auth_url) await openCheckout(b.paystack_auth_url);
+      onBooked(b.id);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBooking(false);
+    }
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <MooveMap pickup={pickup} dropoff={dropoff} bottomPad={Dimensions.get('window').height * SHEET + 10} />
+      <MooveMap pickup={pickup} dropoff={dropoff} route={route} bottomPad={Dimensions.get('window').height * SHEET + 10} />
       <RoundButton icon="arrow-left" onPress={onBack} style={{ position: 'absolute', top: insets.top + 8, left: 16 }} />
 
       <View style={[styles.sheet, shadow, { height: `${SHEET * 100}%` }]}>
         <Grabber />
         <Text style={styles.title}>Choose a moove</Text>
         <Text style={styles.route} numberOfLines={1}>
-          {pickup.area} → {dropoff.name} · {Math.round(km)} km
+          {dropoff.name}
+          {quote ? ` · ${quote.route.distance_km} km · ${quote.route.duration_min} min` : ''}
         </Text>
 
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 12 }} showsVerticalScrollIndicator={false}>
@@ -84,49 +107,51 @@ export default function ChooseScreen({ pickup, dropoff, initialVehicleId, initia
             </View>
           </ScrollView>
 
-          {VEHICLES.map((v) => {
+          {vehicles.map((v) => {
             const ok = vehicleFits(v, load);
-            const on = v.id === vehicleId;
+            const on = v.id === vehicle?.id;
+            const o = optionFor(v.id);
             return (
-              <Pressable
-                key={v.id}
-                disabled={!ok}
-                onPress={() => setVehicleId(v.id)}
-                style={[styles.opt, on && styles.optOn, !ok && { opacity: 0.35 }]}
-              >
+              <Pressable key={v.id} disabled={!ok} onPress={() => setVehicleId(v.id)} style={[styles.opt, on && styles.optOn, !ok && { opacity: 0.35 }]}>
                 <View style={styles.optIcon}>
                   <Icon name={v.icon} size={40} color={C.ink} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.optName}>{v.name}</Text>
                   <Text style={styles.optMeta}>
-                    {v.eta} min away · {clockIn(v.eta + tripMin)}
+                    {o?.eta_min != null ? `${o.eta_min} min away · drop-off ${clockIn(o.eta_min + tripMin)}` : quote ? 'No drivers nearby yet' : ' '}
                   </Text>
-                  <Text style={styles.optFits} numberOfLines={1}>
-                    {ok ? v.fits : 'Too small for your items'}
-                  </Text>
+                  <Text style={styles.optFits} numberOfLines={1}>{ok ? v.fits : 'Too small for your items'}</Text>
                 </View>
-                <Text style={styles.optPrice}>{money(estimatePrice(v, km, helpers, false))}</Text>
+                {o ? <Text style={styles.optPrice}>{rands(o.price_cents)}</Text> : loadingQuote ? <ActivityIndicator color={C.faint} /> : null}
               </Pressable>
             );
           })}
+          {error ? <Notice tone="error" text={error} style={{ marginTop: 8 }} /> : null}
         </ScrollView>
 
         <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
           <View style={styles.extras}>
-            <Pressable style={styles.payBtn} onPress={() => setPayIdx((payIdx + 1) % PAY.length)}>
-              <Icon name={pay.icon} size={20} color={C.green} />
-              <Text style={styles.payText}>{pay.label}</Text>
-              <Icon name="chevron-right" size={18} color={C.ink} />
-            </Pressable>
+            <View style={styles.payToggle}>
+              {[['cash', 'cash', 'Cash'], ['card', 'credit-card-outline', 'Card']].map(([id, icon, label]) => (
+                <Pressable key={id} onPress={() => setPay(id)} style={[styles.payOpt, pay === id && styles.payOn]}>
+                  <Icon name={icon} size={18} color={pay === id ? '#fff' : C.ink} />
+                  <Text style={[styles.payText, pay === id && { color: '#fff' }]}>{label}</Text>
+                </Pressable>
+              ))}
+            </View>
             <View style={styles.loaders}>
               <Icon name="account-group" size={18} color={C.ink} />
               <Text style={styles.loadersText}>Loaders</Text>
               <Stepper value={helpers} onChange={setHelpers} max={4} />
             </View>
           </View>
-          {helpers ? <Text style={styles.helperNote}>{money(HELPER_PRICE)} per loader is included in the price</Text> : null}
-          <Button title={`Choose ${vehicle.name}`} onPress={confirm} disabled={!fits} />
+          <Button
+            title={selected ? `Book ${vehicle.name} · ${rands(selected.price_cents)}` : 'Getting prices…'}
+            onPress={book}
+            disabled={!selected || !vehicleFits(vehicle, load) || loadingQuote}
+            loading={booking}
+          />
         </View>
       </View>
     </View>
@@ -134,17 +159,7 @@ export default function ChooseScreen({ pickup, dropoff, initialVehicleId, initia
 }
 
 const styles = StyleSheet.create({
-  sheet: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: '#fff',
-    borderTopLeftRadius: R.xl,
-    borderTopRightRadius: R.xl,
-    paddingHorizontal: 16,
-    paddingTop: 10,
-  },
+  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: '#fff', borderTopLeftRadius: R.xl, borderTopRightRadius: R.xl, paddingHorizontal: 16, paddingTop: 10 },
   title: { fontSize: 20, fontWeight: '700', color: C.ink, textAlign: 'center' },
   route: { fontSize: 14, color: C.sub, textAlign: 'center', marginTop: 2, marginBottom: 12 },
   label: { fontSize: 13, fontWeight: '600', color: C.sub, marginBottom: 8 },
@@ -157,9 +172,10 @@ const styles = StyleSheet.create({
   optPrice: { fontSize: 18, fontWeight: '700', color: C.ink, marginLeft: 8 },
   footer: { borderTopWidth: 1, borderTopColor: C.line, paddingTop: 10, marginHorizontal: -16, paddingHorizontal: 16, backgroundColor: '#fff' },
   extras: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
-  payBtn: { flexDirection: 'row', alignItems: 'center', height: 40 },
-  payText: { fontSize: 16, fontWeight: '600', color: C.ink, marginHorizontal: 8 },
+  payToggle: { flexDirection: 'row', backgroundColor: C.tile, borderRadius: R.pill, padding: 3 },
+  payOpt: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, height: 34, borderRadius: R.pill },
+  payOn: { backgroundColor: C.ink },
+  payText: { marginLeft: 6, fontSize: 14, fontWeight: '600', color: C.ink },
   loaders: { flexDirection: 'row', alignItems: 'center' },
-  loadersText: { fontSize: 15, fontWeight: '600', color: C.ink, marginLeft: 6, marginRight: 10 },
-  helperNote: { fontSize: 12, color: C.sub, marginTop: -4, marginBottom: 8 },
+  loadersText: { fontSize: 15, fontWeight: '600', color: C.ink, marginLeft: 6, marginRight: 8 },
 });

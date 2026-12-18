@@ -2,32 +2,50 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, BackHandler } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as NativeSplash from 'expo-splash-screen';
+import * as Notifications from 'expo-notifications';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 
-import { StoreProvider, useStore } from './src/store';
+import { AppProvider, useApp } from './src/state';
+import { isConfigured, supabase } from './src/lib/supabase';
+import { LIVE } from './src/lib/api';
 import { C } from './src/theme';
-import { CURRENT_LOCATION } from './src/data';
+import { Loading } from './src/components/ui';
 import SplashScreen from './src/screens/SplashScreen';
+import AuthScreen from './src/screens/auth/AuthScreen';
+import ProfileSetup from './src/screens/auth/ProfileSetup';
 import HomeScreen from './src/screens/HomeScreen';
 import SearchScreen from './src/screens/SearchScreen';
 import ChooseScreen from './src/screens/ChooseScreen';
 import TripScreen from './src/screens/TripScreen';
 import ActivityScreen from './src/screens/ActivityScreen';
 import AccountScreen from './src/screens/AccountScreen';
-import DriverSignup from './src/screens/DriverSignup';
-import DriverHome from './src/screens/DriverHome';
-import DriverEarnings from './src/screens/DriverEarnings';
+import DriverSignup from './src/screens/driver/DriverSignup';
+import DriverPending from './src/screens/driver/DriverPending';
+import DriverHome from './src/screens/driver/DriverHome';
+import DriverEarnings from './src/screens/driver/DriverEarnings';
+import BankAccountScreen from './src/screens/driver/BankAccountScreen';
+import { useRecentPlaces } from './src/hooks';
 
-// Keep the native splash up until our animated one is ready to take over.
 NativeSplash.preventAutoHideAsync().catch(() => {});
 
 export default function App() {
+  const [splash, setSplash] = useState(true);
+  useEffect(() => {
+    NativeSplash.hideAsync().catch(() => {});
+  }, []);
   return (
     <SafeAreaProvider>
-      <StoreProvider>
-        <Root />
-      </StoreProvider>
+      <StatusBar style={splash ? 'light' : 'dark'} />
+      {splash ? (
+        <SplashScreen onDone={() => setSplash(false)} />
+      ) : !isConfigured ? (
+        <NotConfigured />
+      ) : (
+        <AppProvider>
+          <Root />
+        </AppProvider>
+      )}
     </SafeAreaProvider>
   );
 }
@@ -44,134 +62,163 @@ const DRIVER_TABS = [
 ];
 
 function Root() {
-  const { mode, setMode, driverProfile, setDriverProfile, addTrip } = useStore();
-  const [splash, setSplash] = useState(true);
+  const { authReady, session, loaded, profile, userId, driver, mode, setMode, refreshDriver } = useApp();
   const [tab, setTab] = useState('home');
-  // Rider flow: null → 'search' → 'choose' → trip
-  const [flow, setFlow] = useState(null);
+  const [flow, setFlow] = useState(null); // null | 'search' | 'choose'
   const [draft, setDraft] = useState({});
-  const [trip, setTrip] = useState(null);
+  const [tripId, setTripId] = useState(null);
   const [signingUp, setSigningUp] = useState(false);
+  const [bank, setBank] = useState(false);
+  const recents = useRecentPlaces(4);
 
+  // Re-open a moove that's still in progress (or waiting for a rating).
   useEffect(() => {
-    NativeSplash.hideAsync().catch(() => {});
-  }, []);
+    if (!loaded || !userId) return;
+    supabase
+      .from('bookings')
+      .select('id, status, customer_rating, delivered_at')
+      .eq('customer_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+      .then(({ data: b }) => {
+        if (!b) return;
+        const unrated = b.status === 'delivered' && !b.customer_rating && Date.now() - new Date(b.delivered_at).getTime() < 2 * 3600_000;
+        if (LIVE.includes(b.status) || unrated) {
+          setMode('rider');
+          setTripId(b.id);
+        }
+      });
+  }, [loaded, userId, setMode]);
+
+  // Tapping a notification opens the right screen.
+  useEffect(() => {
+    const sub = Notifications.addNotificationResponseReceivedListener((r) => {
+      const d = r.notification.request.content.data || {};
+      if (d.kind === 'trip' && d.booking_id) {
+        setMode('rider');
+        setTripId(d.booking_id);
+      } else if (d.kind === 'request' || d.kind === 'job') {
+        setMode('driver');
+        setTab('home');
+      }
+    });
+    return () => sub.remove();
+  }, [setMode]);
 
   const goBack = useCallback(() => {
-    if (trip) return true;
+    if (tripId) return true;
+    if (bank) return setBank(false), true;
     if (signingUp) return setSigningUp(false), true;
     if (flow === 'choose') return setFlow('search'), true;
     if (flow === 'search') return setFlow(null), true;
     if (tab !== 'home') return setTab('home'), true;
     return false;
-  }, [trip, signingUp, flow, tab]);
+  }, [tripId, bank, signingUp, flow, tab]);
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', goBack);
     return () => sub.remove();
   }, [goBack]);
 
-  const startSearch = (opts) => {
-    setDraft(opts);
-    setFlow(opts.dropoff ? 'choose' : 'search');
-  };
-
   const startDriving = () => {
-    if (driverProfile) {
+    if (driver) {
       setMode('driver');
       setTab('home');
-    } else {
-      setSigningUp(true);
-    }
+    } else setSigningUp(true);
+  };
+  const startRiding = () => {
+    setMode('rider');
+    setTab('home');
   };
 
-  let screen;
-  let light = false;
+  if (!authReady) return <Loading />;
+  if (!session) return <AuthScreen />;
+  if (!loaded) return <Loading label="Loading your account…" />;
+  if (!profile?.full_name) return <ProfileSetup />;
 
-  if (splash) {
-    light = true;
-    screen = <SplashScreen onDone={() => setSplash(false)} />;
-  } else if (signingUp) {
-    screen = (
+  if (bank) return <BankAccountScreen onBack={() => setBank(false)} />;
+  if (signingUp) {
+    return (
       <DriverSignup
         onBack={() => setSigningUp(false)}
-        onDone={(p) => {
-          setDriverProfile(p);
+        onDone={async () => {
+          await refreshDriver();
           setSigningUp(false);
           setMode('driver');
           setTab('home');
         }}
       />
     );
-  } else if (trip) {
-    screen = (
+  }
+  if (tripId) {
+    return (
       <TripScreen
-        trip={trip}
-        onDone={(t) => {
-          addTrip(t);
-          setTrip(null);
-          setTab('activity');
-        }}
-        onCancel={(t) => {
-          addTrip(t);
-          setTrip(null);
+        bookingId={tripId}
+        onClose={() => {
+          setTripId(null);
+          setTab('home');
         }}
       />
     );
-  } else if (flow === 'search') {
-    screen = (
+  }
+  if (flow === 'search') {
+    return (
       <SearchScreen
-        onBack={() => setFlow(null)}
+        recents={recents}
+        initialDropoff={draft.dropoff}
+        onBack={() => { setFlow(null); setDraft({}); }}
         onPick={({ pickup, dropoff }) => {
-          setDraft({ ...draft, pickup, dropoff });
+          setDraft((d) => ({ ...d, pickup, dropoff }));
           setFlow('choose');
         }}
       />
     );
-  } else if (flow === 'choose') {
-    screen = (
+  }
+  if (flow === 'choose' && draft.pickup) {
+    return (
       <ChooseScreen
-        pickup={draft.pickup || CURRENT_LOCATION}
+        pickup={draft.pickup}
         dropoff={draft.dropoff}
         initialVehicleId={draft.vehicleId}
         initialHelpers={draft.helpers}
-        onBack={() => setFlow('search')}
-        onConfirm={(t) => {
+        onBack={() => { setDraft((d) => ({ ...d, dropoff: undefined })); setFlow('search'); }}
+        onBooked={(id) => {
           setFlow(null);
-          setTrip(t);
+          setDraft({});
+          setTripId(id);
         }}
       />
     );
-  } else {
-    const isDriver = mode === 'driver';
-    let body;
-    if (tab === 'home') {
-      body = isDriver ? <DriverHome /> : <HomeScreen onSearch={startSearch} onDrive={startDriving} />;
-    } else if (tab === 'activity') {
-      body = isDriver ? <DriverEarnings /> : <ActivityScreen />;
-    } else {
-      body = (
-        <AccountScreen
-          onDrive={startDriving}
-          onRide={() => {
-            setMode('rider');
-            setTab('home');
-          }}
-        />
-      );
-    }
-    screen = (
-      <View style={{ flex: 1 }}>
-        <View style={{ flex: 1 }}>{body}</View>
-        <TabBar tabs={isDriver ? DRIVER_TABS : RIDER_TABS} active={tab} onChange={setTab} />
-      </View>
+  }
+
+  const isDriver = mode === 'driver' && !!driver;
+  if (isDriver && driver.status !== 'approved') return <DriverPending onRide={startRiding} />;
+
+  let body;
+  if (tab === 'home') {
+    body = isDriver ? (
+      <DriverHome />
+    ) : (
+      <HomeScreen
+        onSearch={(opts) => {
+          // A recent place jumps straight to search with the drop-off pre-chosen.
+          setDraft({ vehicleId: opts.vehicleId, helpers: opts.helpers, dropoff: opts.dropoff });
+          setFlow('search');
+        }}
+        onDrive={startDriving}
+      />
     );
+  } else if (tab === 'activity') {
+    body = isDriver ? <DriverEarnings onBank={() => setBank(true)} /> : <ActivityScreen onOpen={setTripId} />;
+  } else {
+    body = <AccountScreen onDrive={startDriving} onRide={startRiding} onBank={() => setBank(true)} />;
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: light ? '#000' : C.bg }}>
-      <StatusBar style={light ? 'light' : 'dark'} />
-      {screen}
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
+      <View style={{ flex: 1 }}>{body}</View>
+      <TabBar tabs={isDriver ? DRIVER_TABS : RIDER_TABS} active={tab} onChange={setTab} />
     </View>
   );
 }
@@ -193,8 +240,23 @@ function TabBar({ tabs, active, onChange }) {
   );
 }
 
+function NotConfigured() {
+  return (
+    <View style={styles.nc}>
+      <Text style={styles.ncTitle}>Moove isn't connected yet</Text>
+      <Text style={styles.ncText}>
+        Copy .env.example to .env and add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_KEY from your Supabase project
+        (Project Settings → API), then restart with npx expo start -c.
+      </Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   tabBar: { flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: C.line, paddingTop: 8 },
   tab: { flex: 1, alignItems: 'center' },
   tabLabel: { fontSize: 12, fontWeight: '600', color: C.faint, marginTop: 2 },
+  nc: { flex: 1, justifyContent: 'center', padding: 28, backgroundColor: C.bg },
+  ncTitle: { fontSize: 24, fontWeight: '800', color: C.ink },
+  ncText: { fontSize: 16, color: C.sub, marginTop: 10, lineHeight: 23 },
 });

@@ -1,0 +1,12 @@
+# Minimal Supabase CLI config for Moove. Run `supabase link --project-ref <your-ref>` once.
+project_id = "moove"
+
+# These are called by Paystack or the database, not by signed-in users.
+[functions.payment-return]
+verify_jwt = false
+
+[functions.paystack-webhook]
+verify_jwt = false
+
+[functions.booking-events]
+verify_jwt = false

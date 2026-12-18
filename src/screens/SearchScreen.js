@@ -1,33 +1,110 @@
-import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView, TextInput } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { View, Text, StyleSheet, Pressable, ScrollView, TextInput, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
-import { Row } from '../components/ui';
+import { Notice, Row } from '../components/ui';
 import { C, R } from '../theme';
-import { CURRENT_LOCATION, PLACES } from '../data';
+import { fn, newSessionToken } from '../lib/api';
+import { currentPosition } from '../lib/device';
 
-// "Plan your moove": pickup is pre-filled, cursor goes straight to drop-off.
-export default function SearchScreen({ onBack, onPick }) {
-  const [pickup, setPickup] = useState(CURRENT_LOCATION);
+// "Plan your moove": pickup defaults to where you are; cursor goes straight to drop-off.
+export default function SearchScreen({ recents = [], initialDropoff, onBack, onPick }) {
+  const [pickup, setPickup] = useState(null);
+  const [locating, setLocating] = useState(true);
+  const [here, setHere] = useState(null);
   const [focus, setFocus] = useState('dropoff');
   const [query, setQuery] = useState('');
+  const [results, setResults] = useState([]);
+  const [searching, setSearching] = useState(false);
+  const [error, setError] = useState(null);
+  const session = useRef(newSessionToken());
 
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const list = focus === 'pickup' ? [CURRENT_LOCATION, ...PLACES] : PLACES;
-    if (!q) return list;
-    return list.filter((p) => (p.name + ' ' + p.area).toLowerCase().includes(q));
-  }, [query, focus]);
+  // Where am I?
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const pos = await currentPosition();
+        if (!alive) return;
+        setHere(pos);
+        const { place } = await fn('places', { action: 'reverse', lat: pos.lat, lng: pos.lng });
+        if (alive) setPickup({ ...place, name: place.name || 'Current location' });
+      } catch (e) {
+        if (alive) {
+          setFocus('pickup');
+          setError(e.message);
+        }
+      } finally {
+        if (alive) setLocating(false);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
 
-  const choose = (p) => {
+  // Came from a recent place on Home: continue as soon as we know the pickup.
+  useEffect(() => {
+    if (initialDropoff && pickup) onPick({ pickup, dropoff: initialDropoff });
+  }, [pickup]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Search as you type (debounced).
+  useEffect(() => {
+    let alive = true;
+    const t = setTimeout(async () => {
+      setSearching(true);
+      try {
+        const { results: r } = await fn('places', {
+          action: 'autocomplete',
+          input: query,
+          session: session.current,
+          near: here ? { lat: here.lat, lng: here.lng } : undefined,
+        });
+        if (alive) setResults(r);
+      } catch (e) {
+        if (alive) setError(e.message);
+      } finally {
+        if (alive) setSearching(false);
+      }
+    }, query ? 300 : 0);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
+  }, [query, here]);
+
+  const choose = async (item) => {
+    setError(null);
+    let place = item;
+    if (item.lat == null) {
+      try {
+        setSearching(true);
+        const r = await fn('places', { action: 'details', id: item.id, session: session.current });
+        place = r.place;
+        session.current = newSessionToken();
+      } catch (e) {
+        setSearching(false);
+        return setError(e.message);
+      }
+      setSearching(false);
+    }
     setQuery('');
     if (focus === 'pickup') {
-      setPickup(p);
+      setPickup(place);
       setFocus('dropoff');
-    } else if (p.id !== pickup.id) {
-      onPick({ pickup, dropoff: p });
+    } else if (pickup) {
+      onPick({ pickup, dropoff: place });
+    } else {
+      setError('Choose a pickup location first');
+      setFocus('pickup');
     }
   };
+
+  const useMyLocation = () => {
+    if (here) choose({ id: 'here', name: 'Current location', area: '', ...here });
+  };
+
+  const showRecents = !query && recents.length > 0;
 
   return (
     <SafeAreaView style={styles.root}>
@@ -39,14 +116,6 @@ export default function SearchScreen({ onBack, onPick }) {
         <View style={{ width: 40 }} />
       </View>
 
-      <View style={styles.pills}>
-        <View style={styles.pill}>
-          <Icon name="clock-time-four" size={16} color={C.ink} />
-          <Text style={styles.pillText}>Pickup now</Text>
-          <Icon name="chevron-down" size={16} color={C.ink} />
-        </View>
-      </View>
-
       <View style={styles.fields}>
         <View style={styles.markers}>
           <View style={styles.mDot} />
@@ -54,48 +123,47 @@ export default function SearchScreen({ onBack, onPick }) {
           <View style={styles.mSquare} />
         </View>
         <View style={{ flex: 1 }}>
-          <Field
+          <Input
             active={focus === 'pickup'}
-            value={focus === 'pickup' ? query : pickup.name}
-            placeholder="Pickup location"
-            onFocus={() => {
-              setFocus('pickup');
-              setQuery('');
-            }}
+            value={focus === 'pickup' ? query : pickup ? pickup.name : ''}
+            placeholder={locating ? 'Finding you…' : 'Pickup location'}
+            onFocus={() => { setFocus('pickup'); setQuery(''); }}
             onChangeText={setQuery}
           />
           <View style={{ height: 8 }} />
-          <Field
+          <Input
             active={focus === 'dropoff'}
             value={focus === 'dropoff' ? query : ''}
             placeholder="Where to?"
             autoFocus
-            onFocus={() => {
-              setFocus('dropoff');
-              setQuery('');
-            }}
+            onFocus={() => { setFocus('dropoff'); setQuery(''); }}
             onChangeText={setQuery}
           />
         </View>
       </View>
 
+      {error ? <Notice tone="error" text={error} style={{ marginHorizontal: 16, marginTop: 8 }} /> : null}
+
       <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
+        {focus === 'pickup' && here ? (
+          <Row icon="crosshairs-gps" title="Use my current location" onPress={useMyLocation} />
+        ) : null}
+        {showRecents
+          ? recents.map((p) => <Row key={p.id} icon="clock-outline" title={p.name} subtitle={p.area} onPress={() => choose(p)} />)
+          : null}
+        {searching && !results.length ? <ActivityIndicator style={{ marginTop: 20 }} color={C.ink} /> : null}
         {results.map((p, i) => (
-          <Row
-            key={p.id}
-            icon={p.id === 'current' ? 'crosshairs-gps' : 'map-marker'}
-            title={p.name}
-            subtitle={p.area}
-            last={i === results.length - 1}
-            onPress={() => choose(p)}
-          />
+          <Row key={p.id} icon="map-marker" title={p.name} subtitle={p.area} last={i === results.length - 1} onPress={() => choose(p)} />
         ))}
+        {!searching && query.length > 2 && !results.length ? (
+          <Text style={styles.empty}>No places found. Try a street name or suburb.</Text>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-function Field({ active, ...props }) {
+function Input({ active, ...props }) {
   return (
     <View style={[styles.field, active && styles.fieldOn]}>
       <TextInput placeholderTextColor={C.sub} style={styles.input} {...props} />
@@ -108,19 +176,7 @@ const styles = StyleSheet.create({
   header: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 10 },
   back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 18, fontWeight: '700', color: C.ink },
-  pills: { flexDirection: 'row', paddingHorizontal: 16, marginBottom: 12 },
-  pill: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.tile, borderRadius: R.pill, paddingHorizontal: 12, height: 36 },
-  pillText: { marginHorizontal: 6, fontWeight: '600', fontSize: 14, color: C.ink },
-  fields: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginHorizontal: 16,
-    padding: 10,
-    borderRadius: R.lg,
-    borderWidth: 1.5,
-    borderColor: C.line,
-    marginBottom: 6,
-  },
+  fields: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 16, padding: 10, borderRadius: R.lg, borderWidth: 1.5, borderColor: C.line, marginBottom: 6 },
   markers: { width: 26, alignItems: 'center' },
   mDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: C.ink },
   mLine: { width: 2, height: 38, backgroundColor: C.ink, marginVertical: 4 },
@@ -128,4 +184,5 @@ const styles = StyleSheet.create({
   field: { height: 44, borderRadius: R.sm, backgroundColor: C.tile, justifyContent: 'center', paddingHorizontal: 12 },
   fieldOn: { backgroundColor: '#E8E8E8' },
   input: { fontSize: 16, color: C.ink, fontWeight: '500' },
+  empty: { textAlign: 'center', color: C.sub, marginTop: 24, fontSize: 15 },
 });

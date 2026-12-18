@@ -31,6 +31,11 @@ export function money(n) {
   return 'R' + s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
 
+/** Money from cents, e.g. 85000 → "R850". */
+export function rands(cents) {
+  return money((cents || 0) / 100);
+}
+
 export function clockIn(minutes) {
   const d = new Date(Date.now() + minutes * 60000);
   const h = String(d.getHours()).padStart(2, '0');

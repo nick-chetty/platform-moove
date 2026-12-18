@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet, TextInput, ActivityIndicator } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import { C, R, shadow } from '../theme';
 
-export function Button({ title, onPress, variant = 'primary', icon, disabled, style, small }) {
+export function Button({ title, onPress, variant = 'primary', icon, disabled, style, small, loading }) {
   const v = VARIANTS[variant];
+  disabled = disabled || loading;
   return (
     <Pressable
       onPress={onPress}
@@ -18,7 +19,8 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, st
         style,
       ]}
     >
-      {icon ? <Icon name={icon} size={20} color={v.fg} style={{ marginRight: 8 }} /> : null}
+      {loading ? <ActivityIndicator color={v.fg} style={{ marginRight: 8 }} /> : null}
+      {icon && !loading ? <Icon name={icon} size={20} color={v.fg} style={{ marginRight: 8 }} /> : null}
       <Text style={[styles.btnText, small && { fontSize: 15 }, { color: v.fg }]}>{title}</Text>
     </Pressable>
   );
@@ -91,6 +93,39 @@ export function Toggle({ value, onChange }) {
   );
 }
 
+export function Field({ icon, label, style, ...props }) {
+  return (
+    <View style={style}>
+      {label ? <Text style={styles.fieldLabel}>{label}</Text> : null}
+      <View style={styles.field}>
+        {icon ? <Icon name={icon} size={20} color={C.sub} style={{ marginRight: 10 }} /> : null}
+        <TextInput placeholderTextColor={C.faint} style={styles.fieldInput} {...props} />
+      </View>
+    </View>
+  );
+}
+
+export function Loading({ label }) {
+  return (
+    <View style={styles.loading}>
+      <ActivityIndicator size="large" color={C.ink} />
+      {label ? <Text style={styles.loadingText}>{label}</Text> : null}
+    </View>
+  );
+}
+
+export function Notice({ text, tone = 'info', style }) {
+  const bg = tone === 'error' ? C.dangerSoft : tone === 'good' ? C.greenSoft : C.tile;
+  const fg = tone === 'error' ? C.danger : tone === 'good' ? C.green : C.ink;
+  const icon = tone === 'error' ? 'alert-circle-outline' : tone === 'good' ? 'check-circle-outline' : 'information-outline';
+  return (
+    <View style={[styles.notice, { backgroundColor: bg }, style]}>
+      <Icon name={icon} size={20} color={fg} />
+      <Text style={[styles.noticeText, { color: fg }]}>{text}</Text>
+    </View>
+  );
+}
+
 export function Grabber() {
   return <View style={styles.grabber} />;
 }
@@ -125,5 +160,12 @@ const styles = StyleSheet.create({
   rowSub: { fontSize: 14, color: C.sub, marginTop: 2 },
   toggle: { width: 48, height: 28, borderRadius: 14, backgroundColor: '#DDDDDD', padding: 3 },
   knob: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#fff' },
+  fieldLabel: { fontSize: 14, fontWeight: '600', color: C.ink, marginBottom: 6 },
+  field: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.tile, borderRadius: R.md, paddingHorizontal: 14, height: 54 },
+  fieldInput: { flex: 1, fontSize: 17, color: C.ink },
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg, padding: 24 },
+  loadingText: { marginTop: 12, fontSize: 15, color: C.sub, textAlign: 'center' },
+  notice: { flexDirection: 'row', alignItems: 'flex-start', borderRadius: R.md, padding: 12 },
+  noticeText: { flex: 1, marginLeft: 10, fontSize: 14, lineHeight: 20, fontWeight: '500' },
   grabber: { alignSelf: 'center', width: 36, height: 5, borderRadius: 3, backgroundColor: '#DDDDDD', marginBottom: 12 },
 });
