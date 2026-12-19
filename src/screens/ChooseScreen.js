@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView, Dimensions, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView, Dimensions, ActivityIndicator, Linking } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import MooveMap from '../components/MooveMap';
 import { Button, Notice, Pill, RoundButton, Stepper, Grabber } from '../components/ui';
 import { C, R, shadow, rands, clockIn } from '../theme';
 import { ITEMS, loadSummary, vehicleFits, recommendVehicle, whyNotFits } from '../data';
-import { addressOf, decodePolyline, fn } from '../lib/api';
+import { TERMS_URL, addressOf, decodePolyline, fn } from '../lib/api';
 import { openCheckout, paymentReturnUrl } from '../lib/payments';
 import { useApp } from '../state';
 
@@ -151,6 +151,10 @@ export default function ChooseScreen({ pickup, dropoff, initialVehicleId, initia
           {selected?.waiting_fee_cents ? (
             <Text style={styles.feeNote}>Includes a {rands(selected.waiting_fee_cents)} waiting fee for loading and offloading, however long it takes.</Text>
           ) : null}
+          <Text style={styles.feeNote}>
+            Drivers are verified, independent operators. Mooovv connects you, and the move is between you and your driver.{' '}
+            <Text style={{ fontWeight: '700', color: C.ink, textDecorationLine: 'underline' }} onPress={() => Linking.openURL(TERMS_URL)}>Terms</Text>
+          </Text>
           {error ? <Notice tone="error" text={error} style={{ marginTop: 8 }} /> : null}
         </ScrollView>
 

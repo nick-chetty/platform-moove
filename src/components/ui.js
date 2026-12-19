@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet, TextInput, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, StyleSheet, TextInput, ActivityIndicator, Linking } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import { C, R, shadow } from '../theme';
 
@@ -131,6 +131,9 @@ export function Grabber() {
 }
 
 const styles = StyleSheet.create({
+  agree: { flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 6 },
+  agreeText: { flex: 1, marginLeft: 10, fontSize: 14, lineHeight: 20, color: C.sub },
+  agreeLink: { color: C.ink, fontWeight: '700', textDecorationLine: 'underline' },
   btn: {
     height: 56,
     borderRadius: R.md,
@@ -169,3 +172,16 @@ const styles = StyleSheet.create({
   noticeText: { flex: 1, marginLeft: 10, fontSize: 14, lineHeight: 20, fontWeight: '500' },
   grabber: { alignSelf: 'center', width: 36, height: 5, borderRadius: 3, backgroundColor: '#DDDDDD', marginBottom: 12 },
 });
+
+// Tick box with a link, e.g. "I agree to the Terms".
+export function Agree({ value, onChange, text, linkText, url }) {
+  return (
+    <Pressable onPress={() => onChange(!value)} style={styles.agree} accessibilityRole="checkbox" accessibilityState={{ checked: value }}>
+      <Icon name={value ? 'checkbox-marked' : 'checkbox-blank-outline'} size={24} color={C.ink} />
+      <Text style={styles.agreeText}>
+        {text}
+        {linkText ? <Text style={styles.agreeLink} onPress={() => Linking.openURL(url)}>{linkText}</Text> : null}
+      </Text>
+    </Pressable>
+  );
+}

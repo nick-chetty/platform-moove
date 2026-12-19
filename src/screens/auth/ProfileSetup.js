@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { supabase } from '../../lib/supabase';
+import { rpc, TERMS_URL } from '../../lib/api';
 import { useApp } from '../../state';
-import { Button, Field, Notice } from '../../components/ui';
+import { Agree, Button, Field, Notice } from '../../components/ui';
 import { C } from '../../theme';
 
 export const emailOk = (e) => !e || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
@@ -12,6 +13,7 @@ export default function ProfileSetup() {
   const { userId, profile, refreshProfile } = useApp();
   const [name, setName] = useState(profile?.full_name ?? '');
   const [email, setEmail] = useState(profile?.email ?? '');
+  const [agreed, setAgreed] = useState(!!profile?.terms_accepted_at);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
@@ -23,8 +25,11 @@ export default function ProfileSetup() {
       .from('profiles')
       .update({ full_name: name.trim(), email: email.trim() || null })
       .eq('id', userId);
+    if (e) { setBusy(false); return setError(e.message); }
+    if (!profile?.terms_accepted_at) {
+      try { await rpc('accept_terms'); } catch (err) { setBusy(false); return setError(err.message); }
+    }
     setBusy(false);
-    if (e) return setError(e.message);
     refreshProfile();
   };
 
@@ -45,10 +50,19 @@ export default function ProfileSetup() {
             autoCapitalize="none"
             style={{ marginTop: 16 }}
           />
+          <View style={{ marginTop: 18 }}>
+            <Agree
+              value={agreed}
+              onChange={setAgreed}
+              text="Mooovv connects you with verified, independent drivers. The move is between you and your driver, and each of you carries your own risk. I agree to the "
+              linkText="Terms and Privacy Policy"
+              url={TERMS_URL}
+            />
+          </View>
           {error ? <Notice tone="error" text={error} style={{ marginTop: 16 }} /> : null}
         </View>
         <View style={styles.footer}>
-          <Button title="Get started" onPress={save} disabled={name.trim().length < 2} loading={busy} />
+          <Button title="Get started" onPress={save} disabled={name.trim().length < 2 || !agreed} loading={busy} />
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

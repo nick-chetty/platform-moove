@@ -4,9 +4,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { supabase } from '../../lib/supabase';
-import { base64ToBytes } from '../../lib/api';
+import { base64ToBytes, rpc, TERMS_URL } from '../../lib/api';
 import { useApp } from '../../state';
-import { Button, Field, Notice } from '../../components/ui';
+import { Agree, Button, Field, Notice } from '../../components/ui';
 import { C, R } from '../../theme';
 
 export const DOCS = [
@@ -33,6 +33,7 @@ export default function DriverSignup({ onBack, onDone }) {
   const [vehicleId, setVehicleId] = useState('bakkie');
   const [plate, setPlate] = useState('');
   const [docs, setDocs] = useState({});
+  const [agreed, setAgreed] = useState(false);
   const [uploading, setUploading] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -50,15 +51,16 @@ export default function DriverSignup({ onBack, onDone }) {
     }
   };
 
-  const ready = plate.trim().length >= 4 && DOCS.every((d) => !d.required || docs[d.id]);
+  const ready = agreed && plate.trim().length >= 4 && DOCS.every((d) => !d.required || docs[d.id]);
 
   const submit = async () => {
     setBusy(true);
     setError(null);
     const paths = Object.fromEntries(Object.entries(docs).map(([k, v]) => [k, v.path]));
     const { error: e } = await supabase.from('drivers').insert({ id: userId, vehicle_type: vehicleId, plate: plate.trim().toUpperCase(), docs: paths });
+    if (e) { setBusy(false); return setError(e.code === '23505' ? 'You are already registered as a driver.' : e.message); }
+    await rpc('accept_driver_terms').catch(() => {});
     setBusy(false);
-    if (e) return setError(e.code === '23505' ? 'You are already registered as a driver.' : e.message);
     onDone();
   };
 
@@ -110,6 +112,15 @@ export default function DriverSignup({ onBack, onDone }) {
           {error ? <Notice tone="error" text={error} style={{ marginTop: 8 }} /> : null}
         </ScrollView>
         <View style={styles.footer}>
+          <View style={{ marginBottom: 12 }}>
+            <Agree
+              value={agreed}
+              onChange={setAgreed}
+              text="I'm an independent operator. I carry my own risk and insurance for my vehicle, the goods I move and anyone I bring to help, and I agree to the "
+              linkText="Driver Terms"
+              url={`${TERMS_URL}#drivers`}
+            />
+          </View>
           <Button title="Submit for approval" icon="steering" disabled={!ready || !!uploading} loading={busy} onPress={submit} />
         </View>
       </KeyboardAvoidingView>

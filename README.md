@@ -132,6 +132,15 @@ People want a driver now, so the app never lets them book and then wait for noth
 
 "Free" means approved, online, phone location sent in the last 3 minutes (`location_fresh_min`), not on a job and not looking at another offer. All of this runs in the database (`supabase/migrations/20261219000300_dispatch.sql`), so it works even when a driver's app is in the background. All the numbers above are in the `settings` table.
 
+## Marketplace terms and trust
+
+Mooovv connects customers with verified, independent drivers; each side carries its own risk. The terms are at `website/terms.html` (live at mooovv.com/terms.html). **Have a lawyer review them before launch.**
+
+- Customers tick "I agree" when they create their profile; drivers tick the driver terms when they sign up (existing drivers are asked once before going online). The server records the date.
+- The booking screen says drivers are independent operators and links to the terms.
+- Approved drivers show a green **Verified** badge, their rating and number of ratings.
+- Drivers are paused automatically when their average falls below `settings.min_driver_rating` (4.2) after `settings.min_ratings_to_pause` (10) ratings. Re-approve them in the admin page.
+
 ## Changing prices
 
 Supabase → Table editor:

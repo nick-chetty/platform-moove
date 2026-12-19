@@ -130,7 +130,15 @@ export default function TripScreen({ bookingId, onClose }) {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.driverName}>{driverProfile?.full_name || 'Your driver'}</Text>
-              <Text style={styles.driverMeta}>★ {Number(driver.rating).toFixed(1)} · {vehicle?.name}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                {driver.status === 'approved' ? (
+                  <View style={styles.verified}>
+                    <Icon name="check-decagram" size={13} color="#fff" />
+                    <Text style={styles.verifiedText}>Verified</Text>
+                  </View>
+                ) : null}
+                <Text style={styles.driverMeta}>★ {Number(driver.rating).toFixed(1)}{driver.rating_count ? ` (${driver.rating_count})` : ''} · {vehicle?.name}</Text>
+              </View>
             </View>
             <Text style={styles.plate}>{driver.plate}</Text>
           </View>
@@ -216,6 +224,8 @@ function Action({ icon, label, onPress, danger }) {
 }
 
 const styles = StyleSheet.create({
+  verified: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.green, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, marginRight: 6 },
+  verifiedText: { color: '#fff', fontSize: 11, fontWeight: '800', marginLeft: 3 },
   etaPill: { position: 'absolute', alignSelf: 'center', backgroundColor: C.ink, borderRadius: R.pill, paddingHorizontal: 18, paddingVertical: 10, flexDirection: 'row', alignItems: 'baseline' },
   etaNum: { color: '#fff', fontSize: 18, fontWeight: '800' },
   etaSub: { color: '#B9B9C2', fontSize: 13, marginLeft: 6 },

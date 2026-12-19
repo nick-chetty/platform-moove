@@ -141,7 +141,7 @@ function Root() {
   if (!authReady) return <Loading />;
   if (!session) return <AuthScreen />;
   if (!loaded) return <Loading label="Loading your account…" />;
-  if (!profile?.full_name) return <ProfileSetup />;
+  if (!profile?.full_name || !profile?.terms_accepted_at) return <ProfileSetup />;
 
   if (bank) return <BankAccountScreen onBack={() => setBank(false)} />;
   if (signingUp) {

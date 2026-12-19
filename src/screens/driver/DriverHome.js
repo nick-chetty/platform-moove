@@ -5,7 +5,7 @@ import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import MooveMap from '../../components/MooveMap';
 import { Button, Grabber, Notice } from '../../components/ui';
 import { supabase } from '../../lib/supabase';
-import { DRIVER_LIVE, decodePolyline, haversineKm, intlPhone, placeFromBooking, rpc } from '../../lib/api';
+import { DRIVER_LIVE, TERMS_URL, decodePolyline, haversineKm, intlPhone, placeFromBooking, rpc } from '../../lib/api';
 import { watchPosition } from '../../lib/device';
 import { describeItems } from '../../data';
 import { usePolling } from '../../hooks';
@@ -136,7 +136,26 @@ export default function DriverHome() {
     try { await f(); } catch (e) { setError(e.message); } finally { setBusy(false); }
   };
 
-  const toggleOnline = () => run(async () => setDriver(await rpc('set_online', { p_online: !online })));
+  const goOnline = (on) => run(async () => setDriver(await rpc('set_online', { p_online: on })));
+  const toggleOnline = () => {
+    // Drivers who signed up before the driver terms existed agree once before going online.
+    if (!online && !driver.driver_terms_accepted_at) {
+      Alert.alert(
+        'Driver terms',
+        "You're an independent operator. You carry your own risk and insurance for your vehicle, the goods you move and anyone you bring to help. Mooovv connects you with customers.",
+        [
+          { text: 'Read terms', onPress: () => Linking.openURL(`${TERMS_URL}#drivers`) },
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'I agree', onPress: () => run(async () => {
+            await rpc('accept_driver_terms');
+            setDriver({ ...driver, ...(await rpc('set_online', { p_online: true })) });
+          }) },
+        ],
+      );
+      return;
+    }
+    goOnline(!online);
+  };
 
   const request = offer && secsLeft > 0 ? offer : null;
 

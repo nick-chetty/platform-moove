@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 
+export const TERMS_URL = 'https://mooovv.com/terms.html';
 export const LIVE = ['awaiting_payment', 'requested', 'accepted', 'arrived', 'loading', 'in_transit'];
 export const DRIVER_LIVE = ['accepted', 'arrived', 'loading', 'in_transit'];
 
