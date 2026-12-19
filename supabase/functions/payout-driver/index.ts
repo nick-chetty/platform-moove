@@ -30,7 +30,7 @@ serve(async (req) => {
         amount: balance,
         currency: 'ZAR',
         recipient: d.paystack_recipient_code,
-        reason: 'Mooov earnings',
+        reason: 'Mooovv earnings',
         reference: `payout_${crypto.randomUUID().replace(/-/g, '')}`,
       }),
     });

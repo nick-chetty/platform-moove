@@ -18,12 +18,12 @@ Deno.serve(async (req) => {
     }
   }
 
-  // Only ever redirect into the Mooov app (or Expo Go while testing).
+  // Only ever redirect into the Mooovv app (or Expo Go while testing).
   if (/^(moove|exp|exps):\/\//.test(app)) {
     const sep = app.includes('?') ? '&' : '?';
     return new Response(null, { status: 302, headers: { Location: `${app}${sep}ref=${encodeURIComponent(ref)}&paid=${paid ? 1 : 0}` } });
   }
-  return new Response(paid ? 'Payment received. You can go back to the Mooov app.' : 'Payment not completed. Go back to the Mooov app to try again.', {
+  return new Response(paid ? 'Payment received. You can go back to the Mooovv app.' : 'Payment not completed. Go back to the Mooovv app to try again.', {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   });
 });

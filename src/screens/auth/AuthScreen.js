@@ -126,7 +126,7 @@ export default function AuthScreen() {
           ) : (
             <Button title="Verify" onPress={() => verify()} disabled={code.length < 6} loading={busy} />
           )}
-          <Text style={styles.fine}>By continuing you agree to Mooov's Terms and Privacy Policy.</Text>
+          <Text style={styles.fine}>By continuing you agree to Mooovv's Terms and Privacy Policy.</Text>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

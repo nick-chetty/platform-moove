@@ -8,7 +8,7 @@ import { supabase } from './supabase';
 
 async function ensureLocationPermission() {
   const { status } = await Location.requestForegroundPermissionsAsync();
-  if (status !== 'granted') throw new Error('Turn on location for Mooov in your phone settings');
+  if (status !== 'granted') throw new Error('Turn on location for Mooovv in your phone settings');
 }
 
 const toPoint = (p) => ({ lat: p.coords.latitude, lng: p.coords.longitude, heading: p.coords.heading ?? null });

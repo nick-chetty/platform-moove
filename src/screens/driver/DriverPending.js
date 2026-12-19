@@ -31,7 +31,7 @@ export default function DriverPending({ onRide }) {
         <Text style={styles.h1}>{suspended ? 'Your account is paused' : "We're checking your details"}</Text>
         <Text style={styles.sub}>
           {suspended
-            ? 'Contact support@moove.co.za to sort it out.'
+            ? 'Contact support@mooovv.co.za to sort it out.'
             : "We'll notify you as soon as you're approved. Then tap GO to start taking mooves."}
         </Text>
         <View style={styles.card}>

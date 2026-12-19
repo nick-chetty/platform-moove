@@ -11,7 +11,7 @@ serve(async (req) => {
   if (!booking_id) throw new HttpError(400, 'Missing booking');
 
   let { data: b } = await admin.from('bookings').select('*').eq('id', booking_id).maybeSingle();
-  if (!b) throw new HttpError(404, 'Mooov not found');
+  if (!b) throw new HttpError(404, 'Mooovv not found');
   const { data: me } = await admin.from('profiles').select('is_admin').eq('id', user.id).single();
   const isAdmin = !!me?.is_admin;
   if (b.customer_id !== user.id && !isAdmin) throw new HttpError(403, 'This is not your moove');

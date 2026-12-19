@@ -85,7 +85,7 @@ export default function SplashScreen({ onDone }) {
             </View>
           </Animated.View>
         ))}
-        {letter(1, 'v')}
+        {letter(1, 'vv')}
       </View>
 
       <Animated.Text

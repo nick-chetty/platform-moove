@@ -249,7 +249,7 @@ function TabBar({ tabs, active, onChange }) {
 function NotConfigured() {
   return (
     <View style={styles.nc}>
-      <Text style={styles.ncTitle}>Mooov isn't connected yet</Text>
+      <Text style={styles.ncTitle}>Mooovv isn't connected yet</Text>
       <Text style={styles.ncText}>
         Copy .env.example to .env and add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_KEY from your Supabase project
         (Project Settings → API), then restart with npx expo start -c.

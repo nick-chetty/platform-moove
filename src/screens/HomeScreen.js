@@ -58,7 +58,7 @@ export default function HomeScreen({ onSearch, onDrive }) {
               onPress={() => onSearch({ vehicleId: 'furniture', helpers: 2 })} />
             <Promo title="Clearing rubble?" text="Tippers for sand, rubble and garden refuse." cta="Get a tipper" icon="dump-truck"
               onPress={() => onSearch({ vehicleId: 'tipper' })} />
-            <Promo title="Got a bakkie?" text="Earn money mooving stuff in your free time." cta="Drive with Mooov" icon="steering" onPress={onDrive} />
+            <Promo title="Got a bakkie?" text="Earn money mooving stuff in your free time." cta="Drive with Mooovv" icon="steering" onPress={onDrive} />
           </View>
         </ScrollView>
       </ScrollView>

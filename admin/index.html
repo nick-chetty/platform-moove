@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mooov admin</title>
+<title>Mooovv admin</title>
 <style>
 :root{--ink:#000;--sub:#5e5e5e;--line:#eee;--tile:#f3f3f3;--green:#05a357;--red:#e11900;--brand:#ff5a36}
 *{box-sizing:border-box}
@@ -36,7 +36,7 @@ input{width:100%;font:16px inherit;padding:12px 14px;border-radius:12px;border:0
 </head>
 <body>
 <header>
-  <div class="logo">m<i>ooo</i>v admin</div>
+  <div class="logo">m<i>ooo</i>vv admin</div>
   <nav id="nav" class="hidden">
     <button data-tab="drivers" class="on">Drivers</button>
     <button data-tab="bookings">Bookings</button>
@@ -175,7 +175,7 @@ async function renderBookings() {
     ['Live now', data.filter((b) => ['requested', 'accepted', 'arrived', 'loading', 'in_transit'].includes(b.status)).length],
     ['Delivered', done.length],
     ['Revenue (delivered)', R(done.reduce((s, b) => s + b.price_cents, 0))],
-    ['Mooov fee', R(done.reduce((s, b) => s + b.price_cents - b.driver_payout_cents, 0))],
+    ['Mooovv fee', R(done.reduce((s, b) => s + b.price_cents - b.driver_payout_cents, 0))],
   ].map(([l, v]) => `<div class="stat">${esc(l)}<b>${esc(v)}</b></div>`).join('');
   $('bookingRows').innerHTML = data.map((b) => `<tr>
     <td>${esc(new Date(b.created_at).toLocaleString('en-ZA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</td>

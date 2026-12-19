@@ -19,7 +19,7 @@ const COPY = {
   loading: ['Loading up', 'Your items are going on board'],
   in_transit: ['Mooving', 'Your items are on the road'],
   delivered: ['Delivered!', 'Everything arrived'],
-  cancelled: ['Mooov cancelled', ''],
+  cancelled: ['Mooovv cancelled', ''],
   expired: ['No driver available', 'Nobody could take this moove right now. Please try again in a few minutes.'],
 };
 const STEPS = ['accepted', 'arrived', 'loading', 'in_transit', 'delivered'];

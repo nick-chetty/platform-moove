@@ -21,7 +21,7 @@ export function Wheel({ size, color, lift = 0, style }) {
   );
 }
 
-/** The mooov wordmark: m + three wheels (orange, white/black, orange, middle one raised) + v. */
+/** The Mooovv wordmark: m + three wheels (orange, white/black, orange, middle one raised) + vv. */
 export default function Wordmark({ size = 34, light = false, style }) {
   const ink = light ? C.ink : '#fff';
   const wheel = size * 0.52;
@@ -31,7 +31,7 @@ export default function Wordmark({ size = 34, light = false, style }) {
       <Wheel size={wheel} color={C.brand} lift={size * 0.06} style={{ marginHorizontal: size * 0.03 }} />
       <Wheel size={wheel} color={ink} lift={size * 0.2} style={{ marginHorizontal: size * 0.03 }} />
       <Wheel size={wheel} color={C.brand} lift={size * 0.06} style={{ marginHorizontal: size * 0.03 }} />
-      <Text style={[styles.letter, fontReady && styles.brand, { fontSize: size, color: ink }]}>v</Text>
+      <Text style={[styles.letter, fontReady && styles.brand, { fontSize: size, color: ink }]}>vv</Text>
     </View>
   );
 }

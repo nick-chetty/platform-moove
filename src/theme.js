@@ -7,7 +7,7 @@ export const C = {
   bg: '#FFFFFF',
   tile: '#F3F3F3',
   card: '#FFFFFF',
-  brand: '#FF5A36', // Mooov orange, used sparingly
+  brand: '#FF5A36', // Mooovv orange, used sparingly
   green: '#05A357',
   greenSoft: '#E6F6EE',
   blue: '#276EF1',
