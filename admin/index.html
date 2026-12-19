@@ -27,7 +27,7 @@ td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .pill{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;background:var(--tile)}
 .pill.pending{background:#fff6db}.pill.approved,.pill.delivered,.pill.paid{background:#e6f6ee;color:var(--green)}
 .pill.suspended,.pill.cancelled,.pill.expired,.pill.refund_pending{background:#ffefed;color:var(--red)}
-.pill.open{background:#fff6db}.pill.refunded,.pill.settled{background:#e6f6ee;color:var(--green)}.pill.declined{background:#f3f3f3}
+.pill.open{background:#fff6db}.pill.resolved{background:#e6f6ee;color:var(--green)}.pill.closed{background:#f3f3f3}
 .docs a{margin-right:8px;color:#276ef1}
 .card{max-width:420px;margin:60px auto;padding:28px;border:1px solid var(--line);border-radius:20px}
 input{width:100%;font:16px inherit;padding:12px 14px;border-radius:12px;border:0;background:var(--tile);margin:6px 0 12px}
@@ -85,7 +85,7 @@ input{width:100%;font:16px inherit;padding:12px 14px;border-radius:12px;border:0
 
   <section id="reports" class="hidden">
     <h1>Reports</h1>
-    <p class="sub">Problems customers reported within 3 days of delivery. No blame: approving refunds Mooovv's own fee on card bookings; the driver's earnings aren't touched. For cash bookings, sort it out with the customer directly, then mark it settled.</p>
+    <p class="sub">Problems customers reported within 3 days of delivery. The customer and driver sort it out between themselves; Mooovv pays nothing. Use this to keep a record and spot drivers with repeated problems, then mark each one resolved or closed.</p>
     <div class="stats" id="reportStats"></div>
     <div class="scroll"><table><thead><tr>
       <th>When</th><th>Job</th><th>What happened</th><th>Photo</th><th>Status</th><th></th>
@@ -202,31 +202,31 @@ async function renderReports() {
   show('reports');
   const { data, error } = await sb.from('issues').select('*, bookings(pickup_address, dropoff_address, vehicle_type, price_cents, driver_payout_cents, payment_method, payment_status, driver_id)').order('created_at', { ascending: false }).limit(100);
   if (error) return say(error.message);
+  const perDriver = {};
+  data.forEach((i) => { const d = i.bookings?.driver_id; if (d) perDriver[d] = (perDriver[d] || 0) + 1; });
   $('reportStats').innerHTML = [
     ['Open', data.filter((i) => i.status === 'open').length],
-    ['Refunded or settled', data.filter((i) => ['refunded', 'settled'].includes(i.status)).length],
-    ['Declined', data.filter((i) => i.status === 'declined').length],
-    ['Paid back', R(data.reduce((s, i) => s + (i.status === 'declined' ? 0 : i.refund_cents), 0))],
+    ['Resolved', data.filter((i) => i.status === 'resolved').length],
+    ['Closed', data.filter((i) => i.status === 'closed').length],
+    ['Drivers with 2+ reports', Object.values(perDriver).filter((n) => n >= 2).length],
   ].map(([l, v]) => `<div class="stat">${esc(l)}<b>${esc(v)}</b></div>`).join('');
   const rows = await Promise.all(data.map(async (i) => {
     const b = i.bookings || {};
-    const fee = (b.price_cents || 0) - (b.driver_payout_cents || 0);
+    const repeat = (perDriver[b.driver_id] || 0) >= 2;
     let photo = '—';
     if (i.photo_path) {
       const { data: su } = await sb.storage.from('issue-photos').createSignedUrl(i.photo_path, 600);
       if (su) photo = `<a href="${esc(su.signedUrl)}" target="_blank" rel="noopener">View photo</a>`;
     }
-    const card = b.payment_method === 'card' && b.payment_status === 'paid';
     return `<tr>
       <td>${esc(new Date(i.created_at).toLocaleString('en-ZA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</td>
       <td>${esc((b.pickup_address || '').split(',')[0])} → ${esc((b.dropoff_address || '').split(',')[0])}<br><span style="color:var(--sub)">${esc(b.vehicle_type)} · ${esc(R(b.price_cents))} · ${esc(b.payment_method)}</span></td>
       <td style="max-width:320px">${esc(i.description)}${i.admin_note ? `<br><span style="color:var(--sub)">Note: ${esc(i.admin_note)}</span>` : ''}</td>
       <td>${photo}</td>
-      <td><span class="pill ${esc(i.status)}">${esc(i.status)}</span>${i.refund_cents && i.status !== 'declined' ? '<br>' + esc(R(i.refund_cents)) : ''}</td>
+      <td><span class="pill ${esc(i.status)}">${esc(i.status)}</span>${repeat ? '<br><span class="pill suspended">driver has 2+ reports</span>' : ''}</td>
       <td style="white-space:nowrap">${i.status === 'open' ? `
-        ${card ? `<button class="btn green" data-act="issue-refund" data-id="${esc(i.id)}" data-amt="${esc(fee)}">Refund fee ${esc(R(fee))}</button>`
-               : `<button class="btn green" data-act="issue-settled" data-id="${esc(i.id)}" data-amt="${esc(fee)}">Mark settled ${esc(R(fee))}</button>`}
-        <button class="btn red" data-act="issue-declined" data-id="${esc(i.id)}">Decline</button>` : ''}</td>
+        <button class="btn green" data-act="issue-resolved" data-id="${esc(i.id)}">Resolved</button>
+        <button class="btn dark" data-act="issue-closed" data-id="${esc(i.id)}">Close</button>` : ''}</td>
     </tr>`;
   }));
   $('reportRows').innerHTML = rows.join('') || '<tr><td colspan="6">No reports. </td></tr>';
@@ -245,8 +245,7 @@ document.body.addEventListener('click', async (e) => {
   if (act === 'suspend' && !confirm('Suspend this driver? They go offline immediately.')) return;
   let note = null;
   if (act && act.startsWith('issue-')) {
-    if (act === 'issue-refund' && !confirm(`Refund Mooovv's fee of ${R(+amt)} to the customer's card?`)) return;
-    note = prompt(act === 'issue-declined' ? 'Short note to the customer (why no refund):' : 'Optional note to the customer:', '');
+    note = prompt('Optional note (the customer sees it):', '');
     if (note === null) return;
   }
   b.disabled = true; say('');
@@ -257,8 +256,9 @@ document.body.addEventListener('click', async (e) => {
     } else if (act === 'payout') {
       const r = await callFn('payout-driver', { driver_id: id }); say(`Payout ${R(r.amount_cents)} ${r.status}.`);
     } else if (act && act.startsWith('issue-')) {
-      await callFn('resolve-issue', { issue_id: id, action: act.slice(6) === 'refund' ? 'refund' : act.slice(6), note });
-      say('Report resolved and the customer was notified.');
+      const { error } = await sb.rpc('admin_resolve_issue', { p_issue: id, p_status: act.slice(6), p_note: note });
+      if (error) throw error;
+      say('Report updated.');
     } else if (act === 'refund') {
       const r = await callFn('cancel-booking', { booking_id: id }); say(r.booking.payment_status === 'refunded' ? 'Refunded.' : 'Refund still pending, check Paystack.');
     }

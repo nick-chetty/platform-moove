@@ -1,6 +1,6 @@
--- "Report a problem", Uber-style: within `issue_window_days` of delivery the customer sends a photo and
--- a description. An admin reviews it; if approved, Mooovv refunds its own platform fee on card bookings
--- (the driver's earnings are never touched: no blame). Cash bookings are settled by the admin directly.
+-- "Report a problem": within `issue_window_days` of delivery the customer sends a photo and a description.
+-- It's a shared record for the customer and the driver on the job to sort out between themselves; Mooovv
+-- pays nothing. An admin can see every report (e.g. to spot drivers with repeated problems) and close it.
 
 alter table public.settings
   add column if not exists issue_window_days integer not null default 3 check (issue_window_days between 1 and 30),
@@ -13,8 +13,7 @@ create table if not exists public.issues (
   driver_id     uuid references public.drivers (id),
   description   text not null check (length(description) between 10 and 1000),
   photo_path    text,
-  status        text not null default 'open' check (status in ('open', 'refunded', 'settled', 'declined')),
-  refund_cents  integer not null default 0 check (refund_cents >= 0),
+  status        text not null default 'open' check (status in ('open', 'resolved', 'closed')),
   admin_note    text check (length(admin_note) <= 500),
   created_at    timestamptz not null default now(),
   resolved_at   timestamptz
@@ -49,25 +48,22 @@ exception when unique_violation then
   raise exception 'You already reported a problem for this job';
 end $$;
 
--- Admin records the outcome (the refund itself is done by the resolve-issue function with Paystack).
-create or replace function public.admin_resolve_issue(p_issue uuid, p_status text, p_refund_cents integer, p_note text)
+-- Admin closes a report: 'resolved' (sorted out between customer and driver) or 'closed' (no further action).
+create or replace function public.admin_resolve_issue(p_issue uuid, p_status text, p_note text)
 returns public.issues language plpgsql security definer set search_path = public as $$
 declare i public.issues;
 begin
-  if not public.is_admin() and auth.uid() is not null then raise exception 'Admins only'; end if;
-  if p_status not in ('refunded', 'settled', 'declined') then raise exception 'Invalid outcome'; end if;
+  if not public.is_admin() then raise exception 'Admins only'; end if;
+  if p_status not in ('resolved', 'closed') then raise exception 'Invalid outcome'; end if;
   update public.issues
-     set status = p_status, refund_cents = greatest(coalesce(p_refund_cents, 0), 0),
-         admin_note = left(p_note, 500), resolved_at = now()
+     set status = p_status, admin_note = left(p_note, 500), resolved_at = now()
    where id = p_issue and status = 'open'
   returning * into i;
   if i.id is null then raise exception 'This report was already handled'; end if;
   return i;
 end $$;
 
-revoke execute on function public.admin_resolve_issue(uuid, text, integer, text) from public, anon, authenticated;
-grant execute on function public.report_issue(uuid, text, text) to authenticated;
-grant execute on function public.admin_resolve_issue(uuid, text, integer, text) to service_role;
+grant execute on function public.report_issue(uuid, text, text), public.admin_resolve_issue(uuid, text, text) to authenticated;
 
 -- Private photo bucket: customers upload into their own folder; they and admins can read.
 insert into storage.buckets (id, name, public) values ('issue-photos', 'issue-photos', false)

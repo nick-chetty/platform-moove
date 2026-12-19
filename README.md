@@ -66,7 +66,7 @@ supabase secrets set \
   PAYSTACK_SECRET_KEY=sk_test_xxx \
   WEBHOOK_SECRET=$(openssl rand -hex 24)
 
-supabase functions deploy          # deploys all 10 functions
+supabase functions deploy          # deploys all 9 functions
 ```
 
 Then add the push-notification webhook: Database → **Webhooks** → Create:
@@ -139,7 +139,7 @@ Mooovv connects customers with verified, independent drivers; each side carries 
 - Customers tick "I agree" when they create their profile; drivers tick the driver terms when they sign up (existing drivers are asked once before going online). The server records the date.
 - The booking screen says drivers are independent operators and links to the terms.
 - Approved drivers show a green **Verified** badge, their rating and number of ratings.
-- **Report a problem** (like Uber): within `settings.issue_window_days` (3) of delivery, the customer sends a description and photo. Review it under **Reports** in the admin page. "Refund fee" refunds Mooovv's 20% on card bookings through Paystack; for cash, sort it out directly and "Mark settled". The driver's earnings are never touched. Deploy the `resolve-issue` function with the others.
+- **Report a problem**: within `settings.issue_window_days` (3) of delivery, the customer sends a description and photo. The customer and driver on the job both see it and sort it out between themselves; **Mooovv pays nothing**. Admins see all reports under **Reports** (with a flag for drivers who have 2+), and mark each resolved or closed.
 - Items worth more than R25 000 need the customer's own insurance (terms and booking screen).
 - Drivers are paused automatically when their average falls below `settings.min_driver_rating` (4.2) after `settings.min_ratings_to_pause` (10) ratings. Re-approve them in the admin page.
 

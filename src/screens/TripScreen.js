@@ -197,14 +197,13 @@ export default function TripScreen({ bookingId, onClose }) {
   );
 }
 
-// Uber-style: within a few days of delivery, send a photo and what went wrong. Mooovv reviews it;
-// approved reports on card bookings get Mooovv's fee refunded. The driver's earnings aren't touched.
+// Within a few days of delivery, send a photo and what went wrong. It's a shared record for you and
+// your driver to sort out between yourselves; Mooovv keeps it on file and watches for repeat problems.
 const ISSUE_DAYS = 3;
 const ISSUE_STATUS = {
-  open: ['clock-outline', 'We got your report and are looking into it.'],
-  refunded: ['check-circle-outline', 'Resolved: refunded to your card'],
-  settled: ['check-circle-outline', 'Resolved: settled with you'],
-  declined: ['information-outline', 'Reviewed: no refund this time'],
+  open: ['clock-outline', 'Your driver can see this report. Contact them to sort it out.'],
+  resolved: ['check-circle-outline', 'Marked as resolved'],
+  closed: ['information-outline', 'Report closed'],
 };
 
 function ReportProblem({ b }) {
@@ -229,7 +228,7 @@ function ReportProblem({ b }) {
         <View style={{ flex: 1, marginLeft: 10 }}>
           <Text style={styles.issueTitle}>Problem reported</Text>
           <Text style={styles.issueSub}>
-            {label}{issue.refund_cents && issue.status !== 'declined' ? ` (${rands(issue.refund_cents)})` : ''}{issue.admin_note ? `. ${issue.admin_note}` : ''}
+            {label}{issue.admin_note ? ` ${issue.admin_note}` : ''}
           </Text>
         </View>
       </View>
@@ -265,7 +264,7 @@ function ReportProblem({ b }) {
   return (
     <View style={styles.issueForm}>
       <Text style={styles.issueTitle}>What went wrong?</Text>
-      <Text style={styles.issueSub}>Add a photo if something was damaged. We'll review it and get back to you.</Text>
+      <Text style={styles.issueSub}>Add a photo if something was damaged. Your driver sees this report, and we keep it on record. Mooovv doesn't pay out for damage.</Text>
       <TextInput
         value={text}
         onChangeText={setText}
