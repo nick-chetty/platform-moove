@@ -27,8 +27,12 @@ export default function DriverHome() {
   const online = driver.online;
 
   const [pos, setPos] = useState(null);
-  const [requests, setRequests] = useState([]);
-  const [skipped, setSkipped] = useState([]);
+  const [offer, setOffer] = useState(null);
+  const [offerSecs, setOfferSecs] = useState(25);
+  const [now, setNow] = useState(Date.now());
+  const firstSeen = useRef({});
+  const offerSecsRef = useRef(25);
+  offerSecsRef.current = offerSecs;
   const [job, setJob] = useState(null);
   const [customer, setCustomer] = useState(null);
   const [balance, setBalance] = useState(null);
@@ -64,14 +68,24 @@ export default function DriverHome() {
     return () => { alive = false; sub && sub.remove(); };
   }, [online, !!job]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Open requests for my vehicle type (row-level security only returns those I may take).
+  // How long a driver gets to accept an offer (set in the settings table).
+  useEffect(() => {
+    supabase.from('settings').select('offer_seconds').eq('id', 1).maybeSingle()
+      .then(({ data }) => data?.offer_seconds && setOfferSecs(data.offer_seconds));
+  }, []);
+
+  // The job the system is offering me: the database offers each request to the nearest
+  // free driver, and row-level security only returns a request while it's offered to me.
   const loadRequests = useCallback(async () => {
-    const { data } = await supabase.from('bookings').select('*').eq('status', 'requested').order('created_at').limit(20);
-    setRequests(data ?? []);
+    const { data } = await supabase.from('bookings').select('*').eq('status', 'requested').limit(1).maybeSingle();
+    if (data && !firstSeen.current[data.id]) firstSeen.current[data.id] = Date.now();
+    // Already timed out on this phone: wait for the server to pass it on, don't show it again.
+    const stale = data && Date.now() > firstSeen.current[data.id] + offerSecsRef.current * 1000;
+    setOffer(stale ? null : data ?? null);
   }, []);
 
   useEffect(() => {
-    if (!online || job) { setRequests([]); return undefined; }
+    if (!online || job) { setOffer(null); return undefined; }
     loadRequests();
     const ch = supabase
       .channel(`requests-${driver.vehicle_type}`)
@@ -79,7 +93,19 @@ export default function DriverHome() {
       .subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [online, job, driver.vehicle_type, loadRequests]);
-  usePolling(loadRequests, 15000, online && !job);
+  usePolling(loadRequests, 5000, online && !job);
+
+  // Countdown, timed from when this phone first saw the offer (phone clocks can be off).
+  const deadline = offer ? firstSeen.current[offer.id] + offerSecs * 1000 : 0;
+  const secsLeft = offer ? Math.max(0, Math.ceil((deadline - now) / 1000)) : 0;
+  useEffect(() => {
+    if (!offer) return undefined;
+    const t = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(t);
+  }, [offer?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (offer && secsLeft === 0) { setOffer(null); setToast({ text: 'Offer passed to the next driver', tone: 'error' }); }
+  }, [offer, secsLeft]);
 
   // Watch the current job (customer may cancel).
   const jobId = job?.id;
@@ -112,21 +138,22 @@ export default function DriverHome() {
 
   const toggleOnline = () => run(async () => setDriver(await rpc('set_online', { p_online: !online })));
 
-  const request = useMemo(() => {
-    const open = requests.filter((r) => !skipped.includes(r.id));
-    if (!pos) return open[0] || null;
-    return open
-      .map((r) => ({ r, km: haversineKm(pos, { lat: r.pickup_lat, lng: r.pickup_lng }) }))
-      .sort((a, b) => a.km - b.km)[0]?.r || null;
-  }, [requests, skipped, pos]);
+  const request = offer && secsLeft > 0 ? offer : null;
 
   const accept = () => run(async () => {
     try {
       setJob(await rpc('accept_booking', { p_booking: request.id }));
+      setOffer(null);
     } catch (e) {
-      setSkipped((s) => [...s, request.id]);
+      setOffer(null);
       throw e;
     }
+  });
+
+  const decline = () => run(async () => {
+    const id = request.id;
+    setOffer(null);
+    await rpc('decline_booking', { p_booking: id }).catch(() => {});
   });
 
   const advance = () => run(async () => {
@@ -139,7 +166,7 @@ export default function DriverHome() {
     } else setJob(updated);
   });
 
-  const handBack = () => Alert.alert('Hand this job back?', 'It goes back out to other drivers.', [
+  const handBack = () => Alert.alert('Hand this job back?', 'It goes to the next nearest driver.', [
     { text: 'Keep it', style: 'cancel' },
     { text: 'Hand back', style: 'destructive', onPress: () => run(async () => { await rpc('release_booking', { p_booking: job.id }); setJob(null); }) },
   ]);
@@ -211,7 +238,11 @@ export default function DriverHome() {
           </>
         ) : request ? (
           <>
-            <Text style={styles.kicker}>NEW JOB REQUEST</Text>
+            <View style={styles.offerTop}>
+              <Text style={styles.kicker}>NEW JOB · OFFERED TO YOU</Text>
+              <Text style={[styles.secs, secsLeft <= 5 && { color: C.danger }]}>{secsLeft}s</Text>
+            </View>
+            <View style={styles.timer}><View style={[styles.timerFill, { width: `${(secsLeft / offerSecs) * 100}%` }]} /></View>
             <Text style={styles.pay}>{rands(request.driver_payout_cents)}</Text>
             <Text style={styles.sub}>
               {request.distance_km} km trip
@@ -224,7 +255,7 @@ export default function DriverHome() {
               {request.helpers ? <Meta icon="account-group" text={`Bring ${request.helpers} loader${request.helpers > 1 ? 's' : ''}`} /> : null}
             </View>
             <View style={{ flexDirection: 'row' }}>
-              <Button title="Skip" variant="light" onPress={() => setSkipped((s) => [...s, request.id])} style={{ flex: 1, marginRight: 10 }} />
+              <Button title="Decline" variant="light" onPress={decline} style={{ flex: 1, marginRight: 10 }} />
               <Button title="Accept" onPress={accept} loading={busy} style={{ flex: 2 }} />
             </View>
           </>
@@ -232,7 +263,7 @@ export default function DriverHome() {
           <View style={{ paddingTop: online ? 0 : 30 }}>
             <Text style={styles.title}>{online ? 'Looking for jobs…' : "You're offline"}</Text>
             <Text style={styles.sub}>
-              {online ? `Requests for your ${vehicle?.name?.toLowerCase() || 'vehicle'} will pop up here. Keep Mooovv open.` : 'Tap GO to start getting jobs near you.'}
+              {online ? `When you're the nearest free ${vehicle?.name?.toLowerCase() || 'driver'}, jobs pop up here for you to accept. Keep Mooovv open.` : 'Tap GO to start getting jobs near you.'}
             </Text>
             <View style={styles.vehicleRow}>
               <Icon name={vehicle?.icon || 'truck'} size={28} color={C.ink} />
@@ -290,6 +321,10 @@ const styles = StyleSheet.create({
   go: { position: 'absolute', top: -48, left: '50%', marginLeft: -40, width: 80, height: 80, borderRadius: 40, backgroundColor: C.blue, borderWidth: 5, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   goText: { color: '#fff', fontSize: 22, fontWeight: '800' },
   kicker: { fontSize: 12, fontWeight: '800', color: C.sub, letterSpacing: 0.6 },
+  offerTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  secs: { fontSize: 15, fontWeight: '800', color: C.ink },
+  timer: { height: 4, borderRadius: 2, backgroundColor: C.tile, marginTop: 6, marginBottom: 6, overflow: 'hidden' },
+  timerFill: { height: 4, backgroundColor: C.green },
   title: { fontSize: 24, fontWeight: '800', color: C.ink, letterSpacing: -0.4, marginTop: 2 },
   pay: { fontSize: 36, fontWeight: '800', color: C.ink, letterSpacing: -1 },
   sub: { fontSize: 14, color: C.sub, marginTop: 4 },

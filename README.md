@@ -120,10 +120,20 @@ You get a link that installs Moove on any Android phone. Share it with test driv
 
 For Google Play / App Store: `npx eas-cli build --profile production`, then `eas submit` (Google Play $25 once; Apple $99/year).
 
+## How jobs reach drivers
+
+Like Uber, each request is offered to **one driver at a time**: the nearest driver who is online, approved, has the right vehicle, isn't on a job, and whose phone sent its location recently. They get a push notification and a countdown (25 seconds by default) to accept.
+
+- They decline, the time runs out, they go offline or they hand the job back: it goes to the next nearest driver, and they aren't offered that job again.
+- Nobody free nearby: the request waits and goes to the first suitable driver who comes online or finishes a job (checked every 5 seconds). If nobody takes it within `request_expiry_min`, it expires and any card payment is refunded.
+
+This all happens in the database (`supabase/migrations/20261219000300_dispatch.sql`), so it works even when the driver's app is in the background.
+
 ## Changing prices
 
 Supabase → Table editor:
 - `vehicle_types`: base fare and per-km price (in **cents**) per vehicle.
+- `settings.offer_seconds` (default 25): how long a driver has to accept a job before it moves to the next nearest driver. `settings.search_radius_km` (default 30): how far from the pickup drivers are offered jobs. `settings.location_fresh_min` (default 3): drivers whose phone hasn't sent a location for this long aren't offered jobs.
 - `settings`: platform fee %, loader price, minimum fare, search radius, how long requests wait before expiring.
 
 Changes apply instantly, no app update needed.
