@@ -136,7 +136,8 @@ People want a driver now, so the app never lets them book and then wait for noth
 
 Supabase → Table editor:
 - `vehicle_types`: base fare and per-km price (in **cents**) per vehicle.
-- `settings.waiting_fee_cents` (default 5000 = R50): flat waiting fee added to every trip for loading and offloading. Set to 0 to switch it off.
+- `vehicle_types.waiting_fee_cents`: flat waiting fee per leg (one loaded trip) for loading and offloading, however long it takes. Defaults: bakkie R50, van R75, flatbed R100, furniture truck R150, tipper R100, tow R50. Set to 0 to switch off.
+- `peak_rules`: busy-time increases on the whole price, in South African time. Defaults: weekends +10%, month-end (25th to the 1st) +15%, after hours (18:00 to 06:00) +20%. Only the highest matching rule applies. Turn one off with `active = false`.
 - `settings`: platform fee %, loader price, minimum fare, search radius, how long requests wait before expiring.
 
 Changes apply instantly, no app update needed.

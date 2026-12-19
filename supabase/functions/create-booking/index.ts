@@ -25,7 +25,7 @@ serve(async (req) => {
   const items = cleanItems(b.items);
   const note = b.note ? String(b.note).slice(0, 500) : null;
 
-  const { types, settings } = await loadPricing(admin);
+  const { types, settings, peak } = await loadPricing(admin);
   const vt = types.find((t) => t.id === b.vehicle_type);
   if (!vt) throw new HttpError(400, 'Choose a vehicle');
   if (!fits(vt, items)) throw new HttpError(400, `Your items won't fit in a ${vt.name}`);
@@ -42,7 +42,7 @@ serve(async (req) => {
   const r = await route(pickup, dropoff);
   if (r.distance_km < 0.2) throw new HttpError(400, 'Pickup and drop-off are the same place');
   if (r.distance_km > 500) throw new HttpError(400, 'That trip is too long for Mooovv right now');
-  const p = price(vt, settings, r.distance_km, helpers);
+  const p = price(vt, settings, r.distance_km, helpers, peak);
   const reference = method === 'card' ? `moove_${crypto.randomUUID().replace(/-/g, '')}` : null;
 
   const { data: booking, error } = await admin

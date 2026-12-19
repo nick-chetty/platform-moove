@@ -142,8 +142,14 @@ export default function ChooseScreen({ pickup, dropoff, initialVehicleId, initia
               </Pressable>
             );
           })}
-          {quote?.waiting_fee_cents ? (
-            <Text style={styles.feeNote}>Prices include a {rands(quote.waiting_fee_cents)} waiting fee for loading and offloading.</Text>
+          {quote?.peak?.pct ? (
+            <View style={styles.peak}>
+              <Icon name="trending-up" size={16} color={C.brand} />
+              <Text style={styles.peakText}>{quote.peak.name}: prices are {quote.peak.pct}% higher right now</Text>
+            </View>
+          ) : null}
+          {selected?.waiting_fee_cents ? (
+            <Text style={styles.feeNote}>Includes a {rands(selected.waiting_fee_cents)} waiting fee for loading and offloading, however long it takes.</Text>
           ) : null}
           {error ? <Notice tone="error" text={error} style={{ marginTop: 8 }} /> : null}
         </ScrollView>
@@ -180,6 +186,8 @@ export default function ChooseScreen({ pickup, dropoff, initialVehicleId, initia
 
 const styles = StyleSheet.create({
   feeNote: { fontSize: 13, color: C.sub, marginTop: 6, marginHorizontal: 4 },
+  peak: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.tile, borderRadius: R.md, paddingHorizontal: 12, paddingVertical: 8, marginTop: 8 },
+  peakText: { marginLeft: 8, fontSize: 13, fontWeight: '700', color: C.ink, flex: 1 },
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: '#fff', borderTopLeftRadius: R.xl, borderTopRightRadius: R.xl, paddingHorizontal: 16, paddingTop: 10 },
   title: { fontSize: 20, fontWeight: '700', color: C.ink, textAlign: 'center' },
   route: { fontSize: 14, color: C.sub, textAlign: 'center', marginTop: 2, marginBottom: 12 },

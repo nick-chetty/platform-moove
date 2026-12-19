@@ -10,7 +10,7 @@ serve(async (req) => {
   const dropoff = checkPoint(b.dropoff, 'drop-off');
   const helpers = cleanHelpers(b.helpers);
 
-  const [r, { types, settings }, avail] = await Promise.all([
+  const [r, { types, settings, peak }, avail] = await Promise.all([
     route(pickup, dropoff),
     loadPricing(admin),
     admin.rpc('availability', { p_lat: pickup.lat, p_lng: pickup.lng }),
@@ -25,10 +25,10 @@ serve(async (req) => {
   return json({
     route: r,
     helper_cents: settings.helper_cents,
-    waiting_fee_cents: Number(settings.waiting_fee_cents ?? 0),
+    peak,
     options: types.map((vt) => ({
       vehicle_type: vt.id,
-      ...price(vt, settings, r.distance_km, helpers),
+      ...price(vt, settings, r.distance_km, helpers, peak),
       free_drivers: free[vt.id]?.count ?? 0,
       eta_min: free[vt.id] == null ? null : Math.max(2, Math.round(free[vt.id].km * 1.3 * 2)),
     })),
