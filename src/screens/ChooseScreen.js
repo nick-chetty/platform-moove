@@ -152,7 +152,7 @@ export default function ChooseScreen({ pickup, dropoff, initialVehicleId, initia
             <Text style={styles.feeNote}>Includes a {rands(selected.waiting_fee_cents)} waiting fee for loading and offloading, however long it takes.</Text>
           ) : null}
           <Text style={styles.feeNote}>
-            Drivers are verified, independent operators. Mooovv connects you, and the move is between you and your driver.{' '}
+            Drivers are verified, independent operators. Mooovv connects you, and the move is between you and your driver. Items worth over R25 000 need your own insurance.{' '}
             <Text style={{ fontWeight: '700', color: C.ink, textDecorationLine: 'underline' }} onPress={() => Linking.openURL(TERMS_URL)}>Terms</Text>
           </Text>
           {error ? <Notice tone="error" text={error} style={{ marginTop: 8 }} /> : null}

@@ -15,15 +15,15 @@ export const DOCS = [
   { id: 'prdp', label: 'PrDP', hint: 'Professional driving permit (trucks)', required: false },
 ];
 
-export async function pickAndUpload(userId, docId, fromCamera) {
+export async function pickAndUpload(userId, docId, fromCamera, bucket = 'driver-docs') {
   const perm = fromCamera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (!perm.granted) throw new Error('Allow camera or photo access to add documents');
+  if (!perm.granted) throw new Error('Allow camera or photo access to add a photo');
   const opts = { mediaTypes: ['images'], quality: 0.5, base64: true, allowsEditing: false };
   const res = fromCamera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
   if (res.canceled || !res.assets?.[0]?.base64) return null;
   const asset = res.assets[0];
   const path = `${userId}/${docId}.jpg`;
-  const { error } = await supabase.storage.from('driver-docs').upload(path, base64ToBytes(asset.base64), { contentType: 'image/jpeg', upsert: true });
+  const { error } = await supabase.storage.from(bucket).upload(path, base64ToBytes(asset.base64), { contentType: 'image/jpeg', upsert: true });
   if (error) throw new Error(error.message);
   return { path, preview: asset.uri };
 }

@@ -41,7 +41,7 @@ export default function ActivityScreen({ onOpen }) {
           const live = LIVE.includes(b.status);
           const date = new Date(b.created_at);
           return (
-            <Pressable style={styles.card} onPress={() => (live || (b.status === 'delivered' && !b.customer_rating)) && onOpen(b.id)}>
+            <Pressable style={styles.card} onPress={() => (live || b.status === 'delivered') && onOpen(b.id)}>
               <View style={styles.iconWrap}>
                 <Icon name={v?.icon || 'truck'} size={26} color={C.ink} />
               </View>

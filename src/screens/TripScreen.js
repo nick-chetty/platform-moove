@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Animated, Easing, Linking, Alert } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Animated, Easing, Linking, Alert, TextInput, Image } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import MooveMap from '../components/MooveMap';
@@ -10,6 +10,7 @@ import { decodePolyline, fn, haversineKm, intlPhone, placeFromBooking, rpc } fro
 import { openCheckout } from '../lib/payments';
 import { usePolling } from '../hooks';
 import { useApp } from '../state';
+import { pickAndUpload } from './driver/DriverSignup';
 
 const COPY = {
   awaiting_payment: ['Finish paying', 'Your Mooovv is reserved. Pay by card to send it to drivers.'],
@@ -163,7 +164,10 @@ export default function TripScreen({ bookingId, onClose }) {
 
         {b.status === 'delivered' ? (
           b.customer_rating ? (
-            <Button title="Done" onPress={onClose} />
+            <>
+              <ReportProblem b={b} />
+              <Button title="Done" onPress={onClose} />
+            </>
           ) : (
             <>
               <Text style={styles.rateLabel}>How was {driverProfile?.full_name?.split(' ')[0] || 'your driver'}?</Text>
@@ -188,6 +192,98 @@ export default function TripScreen({ bookingId, onClose }) {
             {['requested', 'accepted', 'arrived'].includes(b.status) ? <Action icon="close" label="Cancel" danger onPress={cancel} /> : null}
           </View>
         ) : null}
+      </View>
+    </View>
+  );
+}
+
+// Uber-style: within a few days of delivery, send a photo and what went wrong. Mooovv reviews it;
+// approved reports on card bookings get Mooovv's fee refunded. The driver's earnings aren't touched.
+const ISSUE_DAYS = 3;
+const ISSUE_STATUS = {
+  open: ['clock-outline', 'We got your report and are looking into it.'],
+  refunded: ['check-circle-outline', 'Resolved: refunded to your card'],
+  settled: ['check-circle-outline', 'Resolved: settled with you'],
+  declined: ['information-outline', 'Reviewed: no refund this time'],
+};
+
+function ReportProblem({ b }) {
+  const { userId } = useApp();
+  const [issue, setIssue] = useState(undefined);
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState('');
+  const [photo, setPhoto] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    supabase.from('issues').select('*').eq('booking_id', b.id).maybeSingle().then(({ data }) => setIssue(data ?? null));
+  }, [b.id]);
+
+  if (issue === undefined) return null;
+  if (issue) {
+    const [icon, label] = ISSUE_STATUS[issue.status];
+    return (
+      <View style={styles.issueBox}>
+        <Icon name={icon} size={20} color={C.ink} />
+        <View style={{ flex: 1, marginLeft: 10 }}>
+          <Text style={styles.issueTitle}>Problem reported</Text>
+          <Text style={styles.issueSub}>
+            {label}{issue.refund_cents && issue.status !== 'declined' ? ` (${rands(issue.refund_cents)})` : ''}{issue.admin_note ? `. ${issue.admin_note}` : ''}
+          </Text>
+        </View>
+      </View>
+    );
+  }
+  const deadline = new Date(b.delivered_at).getTime() + ISSUE_DAYS * 86400000;
+  if (Date.now() > deadline) return null;
+
+  if (!open) {
+    return (
+      <Pressable onPress={() => setOpen(true)} style={styles.issueLink} hitSlop={6}>
+        <Icon name="alert-circle-outline" size={18} color={C.sub} />
+        <Text style={styles.issueLinkText}>Report a problem</Text>
+      </Pressable>
+    );
+  }
+
+  const addPhoto = async (camera) => {
+    setError(null);
+    try {
+      const p = await pickAndUpload(userId, `${b.id}-${Date.now()}`, camera, 'issue-photos');
+      if (p) setPhoto(p);
+    } catch (e) { setError(e.message); }
+  };
+  const send = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      setIssue(await rpc('report_issue', { p_booking: b.id, p_description: text.trim(), p_photo_path: photo?.path ?? null }));
+    } catch (e) { setError(e.message); } finally { setBusy(false); }
+  };
+
+  return (
+    <View style={styles.issueForm}>
+      <Text style={styles.issueTitle}>What went wrong?</Text>
+      <Text style={styles.issueSub}>Add a photo if something was damaged. We'll review it and get back to you.</Text>
+      <TextInput
+        value={text}
+        onChangeText={setText}
+        placeholder="e.g. The couch leg was broken when it arrived"
+        placeholderTextColor={C.faint}
+        multiline
+        maxLength={1000}
+        style={styles.issueInput}
+      />
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 }}>
+        {photo ? <Image source={{ uri: photo.preview }} style={styles.issueThumb} /> : null}
+        <Pressable onPress={() => addPhoto(true)} style={styles.issueBtn}><Icon name="camera-outline" size={18} color={C.ink} /><Text style={styles.issueBtnText}>Camera</Text></Pressable>
+        <Pressable onPress={() => addPhoto(false)} style={styles.issueBtn}><Icon name="image-outline" size={18} color={C.ink} /><Text style={styles.issueBtnText}>Gallery</Text></Pressable>
+      </View>
+      {error ? <Notice tone="error" text={error} style={{ marginBottom: 10 }} /> : null}
+      <View style={{ flexDirection: 'row' }}>
+        <Button title="Cancel" variant="light" onPress={() => setOpen(false)} style={{ flex: 1, marginRight: 10 }} />
+        <Button title="Send report" onPress={send} loading={busy} disabled={text.trim().length < 10} style={{ flex: 2 }} />
       </View>
     </View>
   );
@@ -224,6 +320,16 @@ function Action({ icon, label, onPress, danger }) {
 }
 
 const styles = StyleSheet.create({
+  issueLink: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', paddingVertical: 8, marginBottom: 8 },
+  issueLinkText: { marginLeft: 6, fontSize: 14, fontWeight: '700', color: C.sub, textDecorationLine: 'underline' },
+  issueBox: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: C.tile, borderRadius: R.md, padding: 12, marginBottom: 12 },
+  issueForm: { backgroundColor: C.tile, borderRadius: R.lg, padding: 14, marginBottom: 12 },
+  issueTitle: { fontSize: 16, fontWeight: '800', color: C.ink },
+  issueSub: { fontSize: 13, color: C.sub, marginTop: 2, marginBottom: 8 },
+  issueInput: { minHeight: 80, backgroundColor: '#fff', borderRadius: R.md, padding: 12, fontSize: 15, color: C.ink, textAlignVertical: 'top', marginBottom: 10 },
+  issueBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderRadius: R.pill, paddingHorizontal: 12, height: 38, marginRight: 8 },
+  issueBtnText: { marginLeft: 6, fontSize: 14, fontWeight: '700', color: C.ink },
+  issueThumb: { width: 38, height: 38, borderRadius: 8, marginRight: 8 },
   verified: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.green, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, marginRight: 6 },
   verifiedText: { color: '#fff', fontSize: 11, fontWeight: '800', marginLeft: 3 },
   etaPill: { position: 'absolute', alignSelf: 'center', backgroundColor: C.ink, borderRadius: R.pill, paddingHorizontal: 18, paddingVertical: 10, flexDirection: 'row', alignItems: 'baseline' },
