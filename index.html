@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mooovv · Big stuff. Moved easy.</title>
-<meta name="claude:search" content="The Mooovv home page: a website for booking bakkies, vans and trucks to move furniture and big items, with an animated truck, a vehicle picker with live prices, scroll animations and a driver sign-up section. Black, white and orange, like a ride-hailing landing page.">
+<meta name="claude:search" content="The Mooovv home page: a website for booking bakkies, vans and trucks to move furniture and big items, with an animated truck, a vehicle picker, scroll animations and a driver sign-up section. Black, white and orange, like a ride-hailing landing page.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Book a bakkie, van or truck to move furniture and big items in Durban. Add loaders, track it live, pay by card or cash.">
 <meta property="og:title" content="Mooovv · Big stuff. Moved easy.">
@@ -122,8 +122,8 @@ h1,h2,h3{margin:0;letter-spacing:-.03em}
         <label class="fld"><span class="sq" aria-hidden="true"></span><span class="sr">Drop-off address</span><input id="to" placeholder="Where's it going?"></label>
         <div class="tabs" role="tablist" aria-label="Vehicle" id="tabs"><span class="ind" id="ind" aria-hidden="true"></span></div>
         <div class="quote">
-          <span class="p" aria-live="polite"><span id="vname">Bakkie</span> from <b id="price">R250</b><br><span id="vfits">Couch, fridge or a few boxes</span></span>
-          <button class="btn dark mag" type="submit">See prices</button>
+          <span class="p" aria-live="polite"><b id="vname">Bakkie</b><br><span id="vfits">Couch, fridge or a few boxes</span></span>
+          <button class="btn dark mag" type="submit">Book a Mooovv</button>
         </div>
       </form>
     </div>
@@ -181,7 +181,7 @@ section.blk{padding:96px 0}
     <div class="steps" id="steps">
       <div class="track" aria-hidden="true"><b id="trackFill"></b></div>
       <div class="step"><span class="n">1</span><div><h3>Say where</h3><p>Pickup and drop-off. Your current location is filled in for you.</p></div></div>
-      <div class="step"><span class="n">2</span><div><h3>Pick a vehicle</h3><p>Tap what you're moving and see the vehicles it fits in, with prices.</p></div></div>
+      <div class="step"><span class="n">2</span><div><h3>Pick a vehicle</h3><p>Tap what you're moving and see which vehicles it fits in.</p></div></div>
       <div class="step"><span class="n">3</span><div><h3>Meet your driver</h3><p>A checked driver nearby accepts. Watch them arrive and call them in the app.</p></div></div>
       <div class="step"><span class="n">4</span><div><h3>Load, go, done</h3><p>Track it to your door, pay by card or cash, then rate your driver.</p></div></div>
     </div>
@@ -208,7 +208,7 @@ section.blk{padding:96px 0}
   <div class="wrap">
     <div class="vhead">
       <div><p class="kick" data-reveal>Vehicles</p><h2 class="h2" data-reveal>The right ride<br>for your stuff</h2></div>
-      <p data-reveal>Tell us what you're moving and we'll match a vehicle it fits in. You see the full price before you book.</p>
+      <p data-reveal>Tell us what you're moving and we'll match a vehicle it fits in. The app shows your price before you book.</p>
     </div>
     <div class="vgrid" id="vgrid"></div>
   </div>
@@ -233,7 +233,7 @@ section.blk{padding:96px 0}
   <div class="wrap duo">
     <div class="card loaders" data-reveal>
       <h2>Need hands?<br>Add loaders.</h2>
-      <p>Up to 4 loaders come with your driver to carry, lift and load. <b>R150 each</b>, shown in your price before you book. Stairs or no lift? Just say so.</p>
+      <p>Up to 4 loaders come with your driver to carry, lift and load. Add them when you book. Stairs or no lift? Just say so.</p>
       <div class="people" id="people" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
     </div>
     <div class="card safe" data-reveal>
@@ -335,7 +335,7 @@ footer .legal{border-top:1px solid #262626;margin-top:24px;padding-top:20px;colo
     <div class="top">
       <div><span class="wm f">m<span class="r"></span><span class="r up"></span><span class="r"></span>vv</span><p style="color:#bdbdbd;margin:12px 0 0">Big stuff. Moved easy.</p></div>
       <div class="cols">
-        <div><b>Move</b><a href="#how">How it works</a><a href="#vehicles">Vehicles &amp; prices</a><a href="#business">Business</a></div>
+        <div><b>Move</b><a href="#how">How it works</a><a href="#vehicles">Vehicles</a><a href="#business">Business</a></div>
         <div><b>Drive</b><a href="#drive">Earn with Mooovv</a><a href="#faq">Requirements</a></div>
         <div><b>Company</b><a href="#faq">Help</a><a href="#top">Privacy (POPIA)</a><a href="#top">Terms</a></div>
       </div>
@@ -344,7 +344,7 @@ footer .legal{border-top:1px solid #262626;margin-top:24px;padding-top:20px;colo
     <p class="legal">© 2026 Mooovv · Durban, South Africa</p>
   </div>
 </footer>
-<div class="mcta" id="mcta"><span>Bakkie from <b>R250</b></span><a class="btn dark" href="#top" style="min-height:48px">Book a Mooovv</a></div>
+<div class="mcta" id="mcta"><span>Moving something <b>big?</b></span><a class="btn dark" href="#top" style="min-height:48px">Book a Mooovv</a></div>
 
 <style>
 #sheet{position:fixed;inset:0;z-index:70;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
@@ -367,7 +367,7 @@ footer .legal{border-top:1px solid #262626;margin-top:24px;padding-top:20px;colo
     <h3 id="sheetTitle">Choose your Mooovv</h3>
     <p class="route" id="sheetRoute"></p>
     <div id="opts"></div>
-    <p class="note">Starting prices. The app adds the distance on the road route and any loaders before you book.</p>
+    <p class="note">The app shows your price for this route, with any loaders, before you book.</p>
     <a class="btn dark" href="#app" id="sheetGo" style="width:100%">Continue in the app</a>
   </div>
 </div>
@@ -378,18 +378,17 @@ footer .legal{border-top:1px solid #262626;margin-top:24px;padding-top:20px;colo
 {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const rand = (c) => 'R' + Math.round(c).toLocaleString('en-ZA');
   const truckSvg = '<svg viewBox="0 0 72 44" aria-hidden="true"><rect x="2" y="6" width="44" height="26" rx="3" fill="#000"></rect><path d="M46 12 H56 L64 22 V32 H46 Z" fill="#000"></path><circle cx="16" cy="36" r="6" fill="#fff" stroke="#FF5A36" stroke-width="4"></circle><circle cx="56" cy="36" r="6" fill="#fff" stroke="#FF5A36" stroke-width="4"></circle></svg>';
 
   const V = [
-    { id: 'bakkie', tab: 'Bakkie', name: 'Bakkie', fits: 'Couch, fridge or a few boxes', from: 250, km: 12 },
-    { id: 'van', tab: 'Van', name: 'Panel van', fits: 'Bedroom or student move', from: 380, km: 15 },
-    { id: 'flatbed', tab: 'Flatbed', name: 'Flatbed', fits: 'Long items, planks, sheds', from: 620, km: 19 },
-    { id: 'furniture', tab: 'Truck', name: 'Furniture truck', fits: 'Full house move', from: 780, km: 22 },
-    { id: 'tipper', tab: 'Tipper', name: 'Tipper truck', fits: 'Rubble, sand, garden refuse', from: 950, km: 25 },
+    { id: 'bakkie', tab: 'Bakkie', name: 'Bakkie', fits: 'Couch, fridge or a few boxes' },
+    { id: 'van', tab: 'Van', name: 'Panel van', fits: 'Bedroom or student move' },
+    { id: 'flatbed', tab: 'Flatbed', name: 'Flatbed', fits: 'Long items, planks, sheds' },
+    { id: 'furniture', tab: 'Truck', name: 'Furniture truck', fits: 'Full house move' },
+    { id: 'tipper', tab: 'Tipper', name: 'Tipper truck', fits: 'Rubble, sand, garden refuse' },
   ];
   const FAQ = [
-    ['How is the price worked out?', 'A base fare for the vehicle, plus a price per kilometre on the road route, plus R150 for each loader. You see the full price before you book.'],
+    ['How is the price worked out?', 'It depends on the vehicle, the distance on the road route and how many loaders you add. The app shows the full price before you book, so there are no surprises.'],
     ['Can I cancel?', 'Yes, free of charge until loading starts. Card payments are refunded automatically.'],
     ['What do I need to drive with Mooovv?', "Your own bakkie, van or truck, a valid driver's licence, the vehicle licence disc, and a PrDP for heavier trucks. You upload photos in the app."],
     ['When do drivers get paid?', "Card earnings are paid to your bank account weekly. On cash jobs you keep the cash and Mooovv's fee comes off your next payout."],
@@ -412,7 +411,7 @@ footer .legal{border-top:1px solid #262626;margin-top:24px;padding-top:20px;colo
   });
   const tabEls = $$('.tab', tabs);
 
-  $('#vgrid').innerHTML = V.map((v, i) => `<button class="vc" type="button" data-i="${i}">${truckSvg}<h3>${v.name}</h3><span class="fits">${v.fits}</span><span class="from">From <b>${rand(v.from)}</b><span class="km">+ R${v.km}/km</span></span><span class="go">Book a ${v.tab.toLowerCase()}</span></button>`).join('');
+  $('#vgrid').innerHTML = V.map((v, i) => `<button class="vc" type="button" data-i="${i}">${truckSvg}<h3>${v.name}</h3><span class="fits">${v.fits}</span><span class="go">Book a ${v.tab.toLowerCase()}</span></button>`).join('');
   $$('.vc').forEach((c) => c.addEventListener('click', () => { setVehicle(+c.dataset.i); $('#top').scrollIntoView({ behavior: anim ? 'smooth' : 'auto' }); }));
 
   $('#faqs').innerHTML = FAQ.map(([q, a], i) => `<div class="q"><button type="button" aria-expanded="false" aria-controls="a${i}" id="q${i}">${q}<span class="pl" aria-hidden="true"></span></button><div class="a" id="a${i}" role="region" aria-labelledby="q${i}"><p>${a}</p></div></div>`).join('');
@@ -422,8 +421,6 @@ footer .legal{border-top:1px solid #262626;margin-top:24px;padding-top:20px;colo
 
   // ---------- Vehicle picker ----------
   let cur = 0;
-  const priceEl = $('#price');
-  const shown = { v: V[0].from };
   function placeIndicator(instant) {
     const t = tabEls[cur], ind = $('#ind');
     const to = { x: t.offsetLeft, width: t.offsetWidth };
@@ -437,16 +434,13 @@ footer .legal{border-top:1px solid #262626;margin-top:24px;padding-top:20px;colo
     placeIndicator(false);
     $('#vname').textContent = V[i].name;
     $('#vfits').textContent = V[i].fits;
-    $('#mcta b').textContent = rand(V[i].from);
-    $('#mcta span').firstChild.textContent = V[i].name + ' from ';
     if (anim) {
-      gsap.to(shown, { v: V[i].from, duration: 0.7, ease: 'power2.out', onUpdate: () => { priceEl.textContent = rand(shown.v); } });
-      gsap.fromTo(priceEl, { y: -6 }, { y: 0, duration: 0.4, ease: 'back.out(3)' });
+      gsap.fromTo('#vname', { y: -6 }, { y: 0, duration: 0.4, ease: 'back.out(3)' });
       gsap.timeline()
         .to('#truckBody', { scaleY: 0.92, scaleX: 1.04, transformOrigin: '50% 100%', duration: 0.12, ease: 'power2.in' })
         .to('#truckBody', { scaleY: 1, scaleX: 1, duration: 0.6, ease: 'elastic.out(1, 0.35)' })
         .fromTo(['#box1', '#box2'], { y: 0 }, { y: -26, duration: 0.22, yoyo: true, repeat: 1, ease: 'power2.out', stagger: 0.07 }, 0.05);
-    } else priceEl.textContent = rand(V[i].from);
+    }
   }
   window.addEventListener('resize', () => placeIndicator(true));
   placeIndicator(true);
@@ -455,7 +449,7 @@ footer .legal{border-top:1px solid #262626;margin-top:24px;padding-top:20px;colo
   const sheet = $('#sheet'), panel = $('.panel', sheet);
   let lastFocus = null;
   function renderOpts() {
-    $('#opts').innerHTML = V.map((v, i) => `<button class="opt" type="button" data-i="${i}" aria-pressed="${i === cur}">${truckSvg}<span class="nm"><b>${v.name}</b><span>${v.fits}</span></span><span class="pr">${rand(v.from)}</span></button>`).join('');
+    $('#opts').innerHTML = V.map((v, i) => `<button class="opt" type="button" data-i="${i}" aria-pressed="${i === cur}">${truckSvg}<span class="nm"><b>${v.name}</b><span>${v.fits}</span></span></button>`).join('');
     $$('.opt').forEach((o) => o.addEventListener('click', () => { setVehicle(+o.dataset.i); $$('.opt').forEach((x) => x.setAttribute('aria-pressed', x === o ? 'true' : 'false')); $('#sheetGo').textContent = `Continue with ${V[cur].name}`; }));
   }
   function openSheet() {
