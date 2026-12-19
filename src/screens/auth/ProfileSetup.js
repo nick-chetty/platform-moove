@@ -18,6 +18,7 @@ export default function ProfileSetup() {
   const [error, setError] = useState(null);
 
   const save = async () => {
+    if (!email.trim()) return setError('Add your email. Mooovv is paid by card and your receipt goes there.');
     if (!emailOk(email.trim())) return setError('That email address looks wrong');
     setBusy(true);
     setError(null);
@@ -41,7 +42,7 @@ export default function ProfileSetup() {
           <Text style={styles.sub}>What should drivers call you?</Text>
           <Field label="Your name" icon="account-outline" value={name} onChangeText={setName} placeholder="e.g. Thandi Mokoena" autoFocus autoCapitalize="words" />
           <Field
-            label="Email (for card receipts)"
+            label="Email (your card receipts go here)"
             icon="email-outline"
             value={email}
             onChangeText={setEmail}

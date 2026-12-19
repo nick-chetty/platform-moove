@@ -21,7 +21,7 @@ const COPY = {
   in_transit: ['On the way', 'Your items are on the road'],
   delivered: ['Delivered!', 'Everything arrived'],
   cancelled: ['Mooovv cancelled', ''],
-  expired: ['No driver available', 'Nobody could take this Mooovv right now. Please try again in a few minutes.'],
+  expired: ['No driver available', "Nobody could take this Mooovv, so you won't be charged. Please try again in a few minutes."],
 };
 const STEPS = ['accepted', 'arrived', 'loading', 'in_transit', 'delivered'];
 const STEP_ICONS = ['account-check-outline', 'map-marker-check-outline', 'package-variant', 'truck-fast-outline', 'flag-checkered'];
@@ -89,7 +89,7 @@ export default function TripScreen({ bookingId, onClose }) {
   };
 
   const cancel = () =>
-    Alert.alert('Cancel this Mooovv?', b.payment_method === 'card' && b.payment_status === 'paid' ? 'Your card payment will be refunded.' : undefined, [
+    Alert.alert('Cancel this Mooovv?', b.payment_method === 'card' && b.payment_status === 'paid' ? 'Cancelling is free before loading starts. Your card payment will be refunded in full.' : undefined, [
       { text: 'Keep it', style: 'cancel' },
       { text: 'Cancel Mooovv', style: 'destructive', onPress: () => run(() => fn('cancel-booking', { booking_id: b.id })) },
     ]);
@@ -152,6 +152,8 @@ export default function TripScreen({ bookingId, onClose }) {
           </Text>
         </View>
 
+        <JobPhotos b={b} />
+
         {refundNote ? <Notice text={refundNote} style={{ marginBottom: 12 }} /> : null}
         {error ? <Notice tone="error" text={error} style={{ marginBottom: 12 }} /> : null}
 
@@ -193,6 +195,37 @@ export default function TripScreen({ bookingId, onClose }) {
           </View>
         ) : null}
       </View>
+    </View>
+  );
+}
+
+// The driver's photos of the load at pickup and at drop-off: a shared record of how things looked.
+function JobPhotos({ b }) {
+  const [urls, setUrls] = useState({});
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      const next = {};
+      for (const [k, path] of [['pickup', b.pickup_photo_path], ['dropoff', b.dropoff_photo_path]]) {
+        if (!path) continue;
+        const { data } = await supabase.storage.from('job-photos').createSignedUrl(path, 3600);
+        if (data?.signedUrl) next[k] = data.signedUrl;
+      }
+      if (live) setUrls(next);
+    })();
+    return () => { live = false; };
+  }, [b.pickup_photo_path, b.dropoff_photo_path]);
+  if (!urls.pickup && !urls.dropoff) return null;
+  return (
+    <View style={styles.photos}>
+      {[['pickup', 'At pickup'], ['dropoff', 'At drop-off']].map(([k, label]) =>
+        urls[k] ? (
+          <Pressable key={k} onPress={() => Linking.openURL(urls[k])} style={styles.photo}>
+            <Image source={{ uri: urls[k] }} style={styles.photoImg} />
+            <Text style={styles.photoLabel}>{label}</Text>
+          </Pressable>
+        ) : null,
+      )}
     </View>
   );
 }
@@ -319,6 +352,10 @@ function Action({ icon, label, onPress, danger }) {
 }
 
 const styles = StyleSheet.create({
+  photos: { flexDirection: 'row', marginBottom: 12 },
+  photo: { marginRight: 10, alignItems: 'center' },
+  photoImg: { width: 96, height: 72, borderRadius: R.md, backgroundColor: C.tile },
+  photoLabel: { fontSize: 12, fontWeight: '700', color: C.sub, marginTop: 4 },
   issueLink: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', paddingVertical: 8, marginBottom: 8 },
   issueLinkText: { marginLeft: 6, fontSize: 14, fontWeight: '700', color: C.sub, textDecorationLine: 'underline' },
   issueBox: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: C.tile, borderRadius: R.md, padding: 12, marginBottom: 12 },

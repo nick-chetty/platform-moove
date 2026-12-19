@@ -25,6 +25,7 @@ serve(async (req) => {
   return json({
     route: r,
     helper_cents: settings.helper_cents,
+    cash_enabled: !!settings.cash_enabled,
     peak,
     options: types.map((vt) => ({
       vehicle_type: vt.id,

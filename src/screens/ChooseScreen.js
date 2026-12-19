@@ -19,7 +19,7 @@ export default function ChooseScreen({ pickup, dropoff, initialVehicleId, initia
   const [vehicleId, setVehicleId] = useState(initialVehicleId || vehicles[0]?.id);
   const [cart, setCart] = useState({});
   const [helpers, setHelpers] = useState(initialHelpers);
-  const [pay, setPay] = useState('cash');
+  const [pay, setPay] = useState('card');
   const [quote, setQuote] = useState(null);
   const [loadingQuote, setLoadingQuote] = useState(true);
   const [booking, setBooking] = useState(false);
@@ -61,6 +61,11 @@ export default function ChooseScreen({ pickup, dropoff, initialVehicleId, initia
   // Once availability is in, move off a vehicle nobody is free for.
   useEffect(() => {
     if (quote && vehicle && !bookable(vehicle)) setVehicleId(best(load).id);
+  }, [quote]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Card only unless cash is switched on in settings.
+  useEffect(() => {
+    if (quote && !quote.cash_enabled && pay === 'cash') setPay('card');
   }, [quote]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggleItem = (id) => {
@@ -142,12 +147,13 @@ export default function ChooseScreen({ pickup, dropoff, initialVehicleId, initia
               </Pressable>
             );
           })}
-          {quote?.peak?.pct ? (
+          {selected?.peak_pct ? (
             <View style={styles.peak}>
               <Icon name="trending-up" size={16} color={C.brand} />
-              <Text style={styles.peakText}>{quote.peak.name}: prices are {quote.peak.pct}% higher right now</Text>
+              <Text style={styles.peakText}>{selected.peak_name}: prices are {selected.peak_pct}% higher right now</Text>
             </View>
           ) : null}
+          <Text style={styles.feeNote}>No driver, no charge: if nobody accepts, your payment is refunded in full. You can cancel free any time before loading starts.</Text>
           {selected?.waiting_fee_cents ? (
             <Text style={styles.feeNote}>Includes a {rands(selected.waiting_fee_cents)} waiting fee for loading and offloading, however long it takes.</Text>
           ) : null}
@@ -161,7 +167,7 @@ export default function ChooseScreen({ pickup, dropoff, initialVehicleId, initia
         <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
           <View style={styles.extras}>
             <View style={styles.payToggle}>
-              {[['cash', 'cash', 'Cash'], ['card', 'credit-card-outline', 'Card']].map(([id, icon, label]) => (
+              {(quote?.cash_enabled ? [['cash', 'cash', 'Cash'], ['card', 'credit-card-outline', 'Card']] : [['card', 'credit-card-outline', 'Card']]).map(([id, icon, label]) => (
                 <Pressable key={id} onPress={() => setPay(id)} style={[styles.payOpt, pay === id && styles.payOn]}>
                   <Icon name={icon} size={18} color={pay === id ? '#fff' : C.ink} />
                   <Text style={[styles.payText, pay === id && { color: '#fff' }]}>{label}</Text>

@@ -200,7 +200,7 @@ async function renderBookings() {
 
 async function renderReports() {
   show('reports');
-  const { data, error } = await sb.from('issues').select('*, bookings(pickup_address, dropoff_address, vehicle_type, price_cents, driver_payout_cents, payment_method, payment_status, driver_id)').order('created_at', { ascending: false }).limit(100);
+  const { data, error } = await sb.from('issues').select('*, bookings(pickup_address, dropoff_address, vehicle_type, price_cents, driver_payout_cents, payment_method, payment_status, driver_id, pickup_photo_path, dropoff_photo_path)').order('created_at', { ascending: false }).limit(100);
   if (error) return say(error.message);
   const perDriver = {};
   data.forEach((i) => { const d = i.bookings?.driver_id; if (d) perDriver[d] = (perDriver[d] || 0) + 1; });
@@ -216,8 +216,16 @@ async function renderReports() {
     let photo = '—';
     if (i.photo_path) {
       const { data: su } = await sb.storage.from('issue-photos').createSignedUrl(i.photo_path, 600);
-      if (su) photo = `<a href="${esc(su.signedUrl)}" target="_blank" rel="noopener">View photo</a>`;
+      if (su) photo = `<a href="${esc(su.signedUrl)}" target="_blank" rel="noopener">Customer's photo</a>`;
     }
+    // The driver's own photos of the load, at pickup and at drop-off.
+    const jobPhotos = [];
+    for (const [path, label] of [[b.pickup_photo_path, 'At pickup'], [b.dropoff_photo_path, 'At drop-off']]) {
+      if (!path) continue;
+      const { data: su } = await sb.storage.from('job-photos').createSignedUrl(path, 600);
+      if (su) jobPhotos.push(`<a href="${esc(su.signedUrl)}" target="_blank" rel="noopener">${label}</a>`);
+    }
+    if (jobPhotos.length) photo = (photo === '—' ? '' : photo + '<br>') + jobPhotos.join(' · ');
     return `<tr>
       <td>${esc(new Date(i.created_at).toLocaleString('en-ZA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</td>
       <td>${esc((b.pickup_address || '').split(',')[0])} → ${esc((b.dropoff_address || '').split(',')[0])}<br><span style="color:var(--sub)">${esc(b.vehicle_type)} · ${esc(R(b.price_cents))} · ${esc(b.payment_method)}</span></td>

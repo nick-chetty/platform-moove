@@ -13,4 +13,6 @@ psql -h /tmp -U postgres -v ON_ERROR_STOP=1 -q -f migrations/20261219000400_wait
 psql -h /tmp -U postgres -v ON_ERROR_STOP=1 -q -f migrations/20261219000500_trust.sql
 psql -h /tmp -U postgres -v ON_ERROR_STOP=1 -q -f migrations/20261219000600_issues.sql
 python3 tests/rls_test.py | tee /tmp/rls.out
+psql -h /tmp -U postgres -v ON_ERROR_STOP=1 -q -f migrations/20261219000700_launch.sql
+(cd tests && python3 launch_test.py) | tee -a /tmp/rls.out
 ! grep -q '^FAIL' /tmp/rls.out && echo "ALL PASSED"

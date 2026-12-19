@@ -10,6 +10,7 @@ import { watchPosition } from '../../lib/device';
 import { describeItems } from '../../data';
 import { usePolling } from '../../hooks';
 import { useApp } from '../../state';
+import { pickAndUpload } from './DriverSignup';
 import { C, R, shadow, rands } from '../../theme';
 
 // What the driver does at each stage, and which status the button moves the job to.
@@ -185,6 +186,15 @@ export default function DriverHome() {
     } else setJob(updated);
   });
 
+  // A photo of the load before driving off, and another at drop-off. The customer sees both.
+  const photoKind = job?.status === 'loading' && !job.pickup_photo_path ? 'pickup'
+    : job?.status === 'in_transit' && !job.dropoff_photo_path ? 'dropoff' : null;
+  const takePhoto = () => run(async () => {
+    const r = await pickAndUpload(userId, `${job.id}-${photoKind}`, true, 'job-photos');
+    if (!r) return;
+    setJob(await rpc('set_job_photo', { p_booking: job.id, p_kind: photoKind, p_path: r.path }));
+  });
+
   const handBack = () => Alert.alert('Hand this job back?', 'It goes to the next nearest driver.', [
     { text: 'Keep it', style: 'cancel' },
     { text: 'Hand back', style: 'destructive', onPress: () => run(async () => { await rpc('release_booking', { p_booking: job.id }); setJob(null); }) },
@@ -253,7 +263,14 @@ export default function DriverHome() {
               {customer?.phone ? <Quick icon="phone" label="Call" onPress={() => Linking.openURL(`tel:${intlPhone(customer.phone)}`)} /> : null}
               {['accepted', 'arrived'].includes(job.status) ? <Quick icon="undo" label="Hand back" onPress={handBack} /> : null}
             </View>
-            <Button title={step.btn} onPress={advance} loading={busy} variant={job.status === 'in_transit' ? 'green' : 'primary'} />
+            {photoKind ? (
+              <>
+                <Notice text={photoKind === 'pickup' ? 'Photograph the load on the vehicle before you drive. The customer sees it too.' : 'Photograph the items where you dropped them off. The customer sees it too.'} style={{ marginBottom: 10 }} />
+                <Button title={photoKind === 'pickup' ? 'Take a photo of the load' : 'Take a photo at drop-off'} onPress={takePhoto} loading={busy} />
+              </>
+            ) : (
+              <Button title={step.btn} onPress={advance} loading={busy} variant={job.status === 'in_transit' ? 'green' : 'primary'} />
+            )}
           </>
         ) : request ? (
           <>

@@ -141,6 +141,8 @@ Mooovv connects customers with verified, independent drivers; each side carries 
 - Approved drivers show a green **Verified** badge, their rating and number of ratings.
 - **Report a problem**: within `settings.issue_window_days` (3) of delivery, the customer sends a description and photo. The customer and driver on the job both see it and sort it out between themselves; **Mooovv pays nothing**. Admins see all reports under **Reports** (with a flag for drivers who have 2+), and mark each resolved or closed.
 - Items worth more than R25 000 need the customer's own insurance (terms and booking screen).
+- **Photos at pickup and drop-off**: the driver can't start the trip without a photo of the load, or complete the job without a photo at drop-off (private bucket `job-photos`). The customer sees both on the trip screen; admins see them next to any report.
+- **No driver, no charge**: if a card job expires with no driver, or a payment lands after the job ended, the `booking-events` function refunds it straight away. Customers can cancel free (full refund) any time before loading starts.
 - Drivers are paused automatically when their average falls below `settings.min_driver_rating` (4.2) after `settings.min_ratings_to_pause` (10) ratings. Re-approve them in the admin page.
 
 ## Changing prices
@@ -150,6 +152,8 @@ Supabase → Table editor:
 - `vehicle_types.waiting_fee_cents`: flat waiting fee per leg (one loaded trip) for loading and offloading, however long it takes. Defaults: bakkie R50, van R75, flatbed R100, furniture truck R150, tipper R100, tow R50. Set to 0 to switch off.
 - `peak_rules`: busy-time increases on the whole price, in South African time. Defaults: weekends +10%, month-end (25th to the 1st) +15%, after hours (18:00 to 06:00) +20%. Only the highest matching rule applies. Turn one off with `active = false`.
 - `settings`: platform fee %, loader price, minimum fare, search radius, how long requests wait before expiring.
+- `settings.cash_enabled`: `false` (default) = **card only**. Set `true` to offer cash again.
+- `settings.no_peak_vehicles` / `no_peak_until`: vehicles that pay no busy-time extra until a date. Default: bakkies, until 1 March 2027 (the launch month). Set `no_peak_until` to null to make it permanent, or empty the list to end it early.
 
 Changes apply instantly, no app update needed.
 

@@ -1,5 +1,5 @@
 // Creates a booking with a server-side price. Card bookings get a Paystack checkout link;
-// cash bookings go straight out to drivers.
+// cash bookings (only when cash is switched on in settings) go straight out to drivers.
 import { checkPoint, env, HttpError, json, readJson, requireUser, serve } from '../_shared/http.ts';
 import { route } from '../_shared/maps.ts';
 import { cleanHelpers, cleanItems, fits, loadPricing, price } from '../_shared/pricing.ts';
@@ -26,6 +26,7 @@ serve(async (req) => {
   const note = b.note ? String(b.note).slice(0, 500) : null;
 
   const { types, settings, peak } = await loadPricing(admin);
+  if (method === 'cash' && !settings.cash_enabled) throw new HttpError(400, 'Mooovv is card only right now');
   const vt = types.find((t) => t.id === b.vehicle_type);
   if (!vt) throw new HttpError(400, 'Choose a vehicle');
   if (!fits(vt, items)) throw new HttpError(400, `Your items won't fit in a ${vt.name}`);

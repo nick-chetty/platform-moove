@@ -8,6 +8,7 @@ export type VehicleType = {
 export type Settings = {
   platform_fee_pct: number; helper_cents: number; min_fare_cents: number;
   search_radius_km: number; request_expiry_min: number;
+  cash_enabled?: boolean; no_peak_vehicles?: string[] | null; no_peak_until?: string | null;
 };
 
 // Must match ITEMS in the app (src/data.js). Units = space taken in a vehicle.
@@ -84,7 +85,14 @@ export function peakAt(when: Date, rules: PeakRule[]): Peak {
  * Price rounded to whole rands: base + distance + loaders + the vehicle's flat waiting fee per leg,
  * then any busy-time increase. The driver keeps everything except the platform fee.
  */
-export function price(vt: VehicleType, s: Settings, km: number, helpers: number, peak: Peak = { pct: 0, name: null }) {
+/** Some vehicles (bakkies at launch) pay no busy-time extra until a date in settings. */
+export function peakFor(vt: VehicleType, s: Settings, peak: Peak, now = new Date()): Peak {
+  const exempt = (s.no_peak_vehicles ?? []).includes(vt.id) && (!s.no_peak_until || now < new Date(s.no_peak_until));
+  return exempt ? { pct: 0, name: null } : peak;
+}
+
+export function price(vt: VehicleType, s: Settings, km: number, helpers: number, busy: Peak = { pct: 0, name: null }) {
+  const peak = peakFor(vt, s, busy);
   const waiting_fee_cents = Number(vt.waiting_fee_cents ?? 0);
   const raw = (vt.base_cents + vt.per_km_cents * km + helpers * s.helper_cents + waiting_fee_cents) * (1 + peak.pct / 100);
   const price_cents = Math.max(s.min_fare_cents, Math.round(raw / 100) * 100);
