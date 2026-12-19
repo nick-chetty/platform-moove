@@ -55,7 +55,7 @@ serve(async (req) => {
     .select('*')
     .single();
   if (error) {
-    if (error.code === '23505') throw new HttpError(409, 'You already have a moove in progress');
+    if (error.code === '23505') throw new HttpError(409, 'You already have a Mooovv in progress');
     throw error;
   }
 

@@ -32,7 +32,7 @@ export default function DriverPending({ onRide }) {
         <Text style={styles.sub}>
           {suspended
             ? 'Contact support@mooovv.co.za to sort it out.'
-            : "We'll notify you as soon as you're approved. Then tap GO to start taking mooves."}
+            : "We'll notify you as soon as you're approved. Then tap GO to start taking jobs."}
         </Text>
         <View style={styles.card}>
           <Icon name={vehicle?.icon || 'truck'} size={30} color={C.ink} />
@@ -42,7 +42,7 @@ export default function DriverPending({ onRide }) {
           </View>
         </View>
         <Button title="Check again" variant="light" loading={checking} onPress={async () => { setChecking(true); await refreshDriver(); setChecking(false); }} />
-        <Button title="Book a moove instead" variant="light" onPress={onRide} style={{ marginTop: 10 }} />
+        <Button title="Book a Mooovv instead" variant="light" onPress={onRide} style={{ marginTop: 10 }} />
       </ScrollView>
     </SafeAreaView>
   );

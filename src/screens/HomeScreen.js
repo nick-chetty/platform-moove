@@ -22,7 +22,7 @@ export default function HomeScreen({ onSearch, onDrive }) {
         <View style={styles.brandRow}>
           <Wordmark size={34} light />
         </View>
-        {first ? <Text style={styles.hi}>Hi {first}, what are we mooving?</Text> : null}
+        {first ? <Text style={styles.hi}>Hi {first}, what are we moving today?</Text> : null}
 
         <Pressable style={styles.search} onPress={() => onSearch({})}>
           <Icon name="magnify" size={24} color={C.ink} />
@@ -51,14 +51,14 @@ export default function HomeScreen({ onSearch, onDrive }) {
             ))}
         </View>
 
-        <Text style={[styles.h2, { marginTop: 26, marginBottom: 12 }]}>Ways to moove</Text>
+        <Text style={[styles.h2, { marginTop: 26, marginBottom: 12 }]}>Ways to Mooovv</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }}>
           <View style={{ flexDirection: 'row', paddingHorizontal: 16 }}>
             <Promo dark title="Moving house?" text="Furniture truck + 2 loaders. They carry, you relax." cta="Book now" icon="home-export-outline"
               onPress={() => onSearch({ vehicleId: 'furniture', helpers: 2 })} />
             <Promo title="Clearing rubble?" text="Tippers for sand, rubble and garden refuse." cta="Get a tipper" icon="dump-truck"
               onPress={() => onSearch({ vehicleId: 'tipper' })} />
-            <Promo title="Got a bakkie?" text="Earn money mooving stuff in your free time." cta="Drive with Mooovv" icon="steering" onPress={onDrive} />
+            <Promo title="Got a bakkie?" text="Earn money moving stuff in your free time." cta="Drive with Mooovv" icon="steering" onPress={onDrive} />
           </View>
         </ScrollView>
       </ScrollView>

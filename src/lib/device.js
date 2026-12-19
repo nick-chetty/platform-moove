@@ -49,7 +49,7 @@ export async function registerForPush(userId) {
     if (!Device.isDevice) return null;
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('mooves', {
-        name: 'Mooves',
+        name: 'Mooovv jobs and trips',
         importance: Notifications.AndroidImportance.MAX,
         sound: 'default',
         vibrationPattern: [0, 250, 250, 250],

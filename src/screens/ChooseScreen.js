@@ -90,14 +90,14 @@ export default function ChooseScreen({ pickup, dropoff, initialVehicleId, initia
 
       <View style={[styles.sheet, shadow, { height: `${SHEET * 100}%` }]}>
         <Grabber />
-        <Text style={styles.title}>Choose a moove</Text>
+        <Text style={styles.title}>Choose your Mooovv</Text>
         <Text style={styles.route} numberOfLines={1}>
           {dropoff.name}
           {quote ? ` · ${quote.route.distance_km} km · ${quote.route.duration_min} min` : ''}
         </Text>
 
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 12 }} showsVerticalScrollIndicator={false}>
-          <Text style={styles.label}>What are you mooving? (optional)</Text>
+          <Text style={styles.label}>What are you moving? (optional)</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16, marginBottom: 10 }}>
             <View style={{ flexDirection: 'row', paddingHorizontal: 16 }}>
               {ITEM_PILLS.map((id) => {

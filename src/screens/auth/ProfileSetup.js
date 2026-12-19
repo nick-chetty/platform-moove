@@ -48,7 +48,7 @@ export default function ProfileSetup() {
           {error ? <Notice tone="error" text={error} style={{ marginTop: 16 }} /> : null}
         </View>
         <View style={styles.footer}>
-          <Button title="Start mooving" onPress={save} disabled={name.trim().length < 2} loading={busy} />
+          <Button title="Get started" onPress={save} disabled={name.trim().length < 2} loading={busy} />
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

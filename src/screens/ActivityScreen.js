@@ -31,7 +31,7 @@ export default function ActivityScreen({ onOpen }) {
         ListEmptyComponent={rows ? (
           <View style={styles.empty}>
             <Icon name="truck-outline" size={56} color={C.faint} />
-            <Text style={styles.emptyTitle}>No mooves yet</Text>
+            <Text style={styles.emptyTitle}>No Mooovvs yet</Text>
             <Text style={styles.emptySub}>Your bookings will show up here.</Text>
           </View>
         ) : null}

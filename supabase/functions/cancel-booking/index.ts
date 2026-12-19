@@ -14,7 +14,7 @@ serve(async (req) => {
   if (!b) throw new HttpError(404, 'Mooovv not found');
   const { data: me } = await admin.from('profiles').select('is_admin').eq('id', user.id).single();
   const isAdmin = !!me?.is_admin;
-  if (b.customer_id !== user.id && !isAdmin) throw new HttpError(403, 'This is not your moove');
+  if (b.customer_id !== user.id && !isAdmin) throw new HttpError(403, 'This is not your Mooovv');
 
   if (CANCELLABLE.includes(b.status)) {
     const { data: updated } = await admin
@@ -29,10 +29,10 @@ serve(async (req) => {
       .in('status', CANCELLABLE)
       .select('*')
       .maybeSingle();
-    if (!updated) throw new HttpError(409, 'This moove can no longer be cancelled');
+    if (!updated) throw new HttpError(409, 'This Mooovv can no longer be cancelled');
     b = updated;
   } else if (!(isAdmin && b.payment_status === 'refund_pending')) {
-    throw new HttpError(409, "Loading has started, so this moove can't be cancelled");
+    throw new HttpError(409, "Loading has started, so this Mooovv can't be cancelled");
   }
 
   if (b.payment_status === 'refund_pending') {

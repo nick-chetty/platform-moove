@@ -12,7 +12,7 @@ const CUSTOMER_MSG: Record<string, [string, string]> = {
   arrived: ['Your driver is here', 'Your driver has arrived at pickup.'],
   in_transit: ['On the way', 'Your items are on the road.'],
   delivered: ['Delivered', 'Everything arrived. Tap to rate your driver.'],
-  expired: ['No driver available', 'Nobody could take this moove. Any card payment is being refunded.'],
+  expired: ['No driver available', 'Nobody could take this Mooovv. Any card payment is being refunded.'],
 };
 
 Deno.serve(async (req) => {
@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
         if (haversineKm(from, { lat: d.lat, lng: d.lng }) > Number(s?.search_radius_km ?? 30)) continue;
         messages.push({
           to: token,
-          title: `New moove · ${rands(rec.driver_payout_cents)}`,
+          title: `New job · ${rands(rec.driver_payout_cents)}`,
           body: `${short(rec.pickup_address)} → ${short(rec.dropoff_address)} · ${rec.distance_km} km`,
           data: { kind: 'request', booking_id: rec.id },
         });
@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
 
     if (rec.status === 'cancelled' && old?.driver_id) {
       const t = await tokenOf(old.driver_id);
-      if (t) messages.push({ to: t, title: 'Mooovv cancelled', body: 'The customer cancelled this moove.', data: { kind: 'job', booking_id: rec.id } });
+      if (t) messages.push({ to: t, title: 'Job cancelled', body: 'The customer cancelled this job.', data: { kind: 'job', booking_id: rec.id } });
     }
 
     await sendPush(messages);

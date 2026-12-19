@@ -9,8 +9,8 @@ import { Notice } from '../../components/ui';
 import { C, R, rands } from '../../theme';
 
 const KIND = {
-  trip_earning: ['Card moove', 'cash-plus', C.green],
-  cash_commission: ['Mooovv fee on cash moove', 'cash-minus', C.ink],
+  trip_earning: ['Card job', 'cash-plus', C.green],
+  cash_commission: ['Mooovv fee on cash job', 'cash-minus', C.ink],
   payout: ['Paid to your bank', 'bank-transfer-out', C.ink],
   adjustment: ['Adjustment', 'swap-horizontal', C.ink],
 };
@@ -51,13 +51,13 @@ export default function DriverEarnings({ onBank }) {
               <Text style={styles.heroLabel}>{balance < 0 ? 'You owe Mooovv' : 'Mooovv owes you'}</Text>
               <Text style={styles.heroValue}>{balance == null ? '…' : rands(Math.abs(balance))}</Text>
               <View style={styles.heroRow}>
-                <Stat label="Mooves" value={String(trips)} />
+                <Stat label="Jobs" value={String(trips)} />
                 <Stat label="This week" value={rands(week.reduce((s, r) => s + r.amount_cents, 0))} />
                 <Stat label="Payouts" value="Weekly" />
               </View>
             </View>
             {balance < 0 ? (
-              <Notice style={{ marginTop: 12 }} text="This is Mooovv's fee from cash mooves. It comes off your next card earnings." />
+              <Notice style={{ marginTop: 12 }} text="This is Mooovv's fee from cash jobs. It comes off your next card earnings." />
             ) : null}
             <Pressable style={styles.bank} onPress={onBank}>
               <Icon name="bank-outline" size={22} color={C.ink} />
@@ -65,7 +65,7 @@ export default function DriverEarnings({ onBank }) {
               <Icon name="chevron-right" size={22} color={C.faint} />
             </Pressable>
             <Text style={styles.section}>History</Text>
-            {!rows.length ? <Text style={styles.empty}>Completed mooves will show here.</Text> : null}
+            {!rows.length ? <Text style={styles.empty}>Completed jobs will show here.</Text> : null}
           </>
         }
         renderItem={({ item: r }) => {

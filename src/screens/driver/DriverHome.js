@@ -91,7 +91,7 @@ export default function DriverHome() {
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'bookings', filter: `id=eq.${jobId}` }, (p) => {
         if (p.new.status === 'cancelled') {
           setJob(null);
-          setToast({ text: 'The customer cancelled this moove', tone: 'error' });
+          setToast({ text: 'The customer cancelled this job', tone: 'error' });
         } else setJob(p.new);
       })
       .subscribe();
@@ -139,7 +139,7 @@ export default function DriverHome() {
     } else setJob(updated);
   });
 
-  const handBack = () => Alert.alert('Hand this moove back?', 'It goes back out to other drivers.', [
+  const handBack = () => Alert.alert('Hand this job back?', 'It goes back out to other drivers.', [
     { text: 'Keep it', style: 'cancel' },
     { text: 'Hand back', style: 'destructive', onPress: () => run(async () => { await rpc('release_booking', { p_booking: job.id }); setJob(null); }) },
   ]);
@@ -211,7 +211,7 @@ export default function DriverHome() {
           </>
         ) : request ? (
           <>
-            <Text style={styles.kicker}>NEW MOOVE REQUEST</Text>
+            <Text style={styles.kicker}>NEW JOB REQUEST</Text>
             <Text style={styles.pay}>{rands(request.driver_payout_cents)}</Text>
             <Text style={styles.sub}>
               {request.distance_km} km trip
@@ -230,9 +230,9 @@ export default function DriverHome() {
           </>
         ) : (
           <View style={{ paddingTop: online ? 0 : 30 }}>
-            <Text style={styles.title}>{online ? 'Looking for mooves…' : "You're offline"}</Text>
+            <Text style={styles.title}>{online ? 'Looking for jobs…' : "You're offline"}</Text>
             <Text style={styles.sub}>
-              {online ? `Requests for your ${vehicle?.name?.toLowerCase() || 'vehicle'} will pop up here. Keep Mooovv open.` : 'Tap GO to start getting mooves near you.'}
+              {online ? `Requests for your ${vehicle?.name?.toLowerCase() || 'vehicle'} will pop up here. Keep Mooovv open.` : 'Tap GO to start getting jobs near you.'}
             </Text>
             <View style={styles.vehicleRow}>
               <Icon name={vehicle?.icon || 'truck'} size={28} color={C.ink} />

@@ -60,7 +60,7 @@ export default function AccountScreen({ onDrive, onRide, onBank }) {
           <Pressable style={styles.switchCard} onPress={onRide}>
             <View style={{ flex: 1 }}>
               <Text style={styles.switchTitle}>Need something moved?</Text>
-              <Text style={styles.switchSub}>Switch to booking a moove</Text>
+              <Text style={styles.switchSub}>Switch to booking a Mooovv</Text>
             </View>
             <Icon name="sofa" size={34} color={C.ink} />
           </Pressable>

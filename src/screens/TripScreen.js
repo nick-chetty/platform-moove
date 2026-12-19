@@ -12,15 +12,15 @@ import { usePolling } from '../hooks';
 import { useApp } from '../state';
 
 const COPY = {
-  awaiting_payment: ['Finish paying', 'Your moove is reserved. Complete card payment to send it to drivers.'],
-  requested: ['Finding your driver…', 'Sending your moove to drivers nearby'],
+  awaiting_payment: ['Finish paying', 'Your Mooovv is reserved. Pay by card to send it to drivers.'],
+  requested: ['Finding your driver…', 'Sending your Mooovv to drivers nearby'],
   accepted: ['Driver on the way', 'Have your items ready at the door'],
   arrived: ['Your driver is here', 'Meet them at the pickup'],
   loading: ['Loading up', 'Your items are going on board'],
-  in_transit: ['Mooving', 'Your items are on the road'],
+  in_transit: ['On the way', 'Your items are on the road'],
   delivered: ['Delivered!', 'Everything arrived'],
   cancelled: ['Mooovv cancelled', ''],
-  expired: ['No driver available', 'Nobody could take this moove right now. Please try again in a few minutes.'],
+  expired: ['No driver available', 'Nobody could take this Mooovv right now. Please try again in a few minutes.'],
 };
 const STEPS = ['accepted', 'arrived', 'loading', 'in_transit', 'delivered'];
 const STEP_ICONS = ['account-check-outline', 'map-marker-check-outline', 'package-variant', 'truck-fast-outline', 'flag-checkered'];
@@ -65,7 +65,7 @@ export default function TripScreen({ bookingId, onClose }) {
   }, [driverId]);
 
   const route = useMemo(() => decodePolyline(b?.route_polyline), [b?.route_polyline]);
-  if (!b) return <Loading label="Loading your moove…" />;
+  if (!b) return <Loading label="Loading your Mooovv…" />;
 
   const pickup = placeFromBooking(b, 'pickup');
   const dropoff = placeFromBooking(b, 'dropoff');
@@ -88,9 +88,9 @@ export default function TripScreen({ bookingId, onClose }) {
   };
 
   const cancel = () =>
-    Alert.alert('Cancel this moove?', b.payment_method === 'card' && b.payment_status === 'paid' ? 'Your card payment will be refunded.' : undefined, [
+    Alert.alert('Cancel this Mooovv?', b.payment_method === 'card' && b.payment_status === 'paid' ? 'Your card payment will be refunded.' : undefined, [
       { text: 'Keep it', style: 'cancel' },
-      { text: 'Cancel moove', style: 'destructive', onPress: () => run(() => fn('cancel-booking', { booking_id: b.id })) },
+      { text: 'Cancel Mooovv', style: 'destructive', onPress: () => run(() => fn('cancel-booking', { booking_id: b.id })) },
     ]);
 
   return (

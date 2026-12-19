@@ -70,7 +70,7 @@ export default function DriverSignup({ onBack, onDone }) {
         </Pressable>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           <Text style={styles.hero}>Drive with Mooovv</Text>
-          <Text style={styles.lead}>Your bakkie or truck can earn money. Pick your own hours, get paid per moove.</Text>
+          <Text style={styles.lead}>Your bakkie or truck can earn money. Pick your own hours, get paid per job.</Text>
 
           <Text style={styles.section}>Your vehicle</Text>
           <View style={styles.vGrid}>

@@ -77,7 +77,7 @@ function Root() {
   const [bank, setBank] = useState(false);
   const recents = useRecentPlaces(4);
 
-  // Re-open a moove that's still in progress (or waiting for a rating).
+  // Re-open a Mooovv that's still in progress (or waiting for a rating).
   useEffect(() => {
     if (!loaded || !userId) return;
     supabase

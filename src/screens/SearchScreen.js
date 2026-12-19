@@ -7,7 +7,7 @@ import { C, R } from '../theme';
 import { fn, newSessionToken } from '../lib/api';
 import { currentPosition } from '../lib/device';
 
-// "Plan your moove": pickup defaults to where you are; cursor goes straight to drop-off.
+// "Plan your Mooovv": pickup defaults to where you are; cursor goes straight to drop-off.
 export default function SearchScreen({ recents = [], initialDropoff, onBack, onPick }) {
   const [pickup, setPickup] = useState(null);
   const [locating, setLocating] = useState(true);
@@ -112,7 +112,7 @@ export default function SearchScreen({ recents = [], initialDropoff, onBack, onP
         <Pressable onPress={onBack} hitSlop={10} style={styles.back}>
           <Icon name="arrow-left" size={26} color={C.ink} />
         </Pressable>
-        <Text style={styles.title}>Plan your moove</Text>
+        <Text style={styles.title}>Plan your Mooovv</Text>
         <View style={{ width: 40 }} />
       </View>
 
