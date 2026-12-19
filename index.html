@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mooovv · Big stuff. Moved easy.</title>
+<meta name="claude:search" content="The Mooovv home page: a website for booking bakkies, vans and trucks to move furniture and big items, with an animated truck, a vehicle picker with live prices, scroll animations and a driver sign-up section. Black, white and orange, like a ride-hailing landing page.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="description" content="Book a bakkie, van or truck to move furniture and big items in Durban. Add loaders, track it live, pay by card or cash.">
+<meta property="og:title" content="Mooovv · Big stuff. Moved easy.">
+<meta property="og:description" content="Book a bakkie, van or truck in a few taps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#000;--paper:#fff;--tile:#f3f3f3;--line:#ececec;--sub:#4a4a4a;--o:#FF5A36;--o2:#E8492A;--peach:#FFE8E1}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--o);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.f{font-family:Fredoka,Inter,sans-serif;font-weight:700}
+.wm{display:inline-flex;align-items:flex-end;gap:.08em;text-decoration:none;font-size:34px;line-height:1}
+.wm .r{width:.53em;height:.53em;border-radius:50%;border:.13em solid var(--o);margin-bottom:.09em;display:inline-block}
+.wm .r.up{border-color:currentColor;margin-bottom:.27em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:14px;border:0;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.dark{background:var(--ink);color:#fff}.btn.light{background:#fff;color:var(--ink)}.btn.ghost{background:transparent;color:#fff;border:1.5px solid #fff}
+h1,h2,h3{margin:0;letter-spacing:-.03em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:fixed;inset:0 0 auto 0;z-index:50;background:#000;color:#fff;transition:transform .35s ease}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:68px}
+.nav nav{display:flex;gap:4px;flex:1}
+.nav nav a{color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:999px;position:relative}
+.nav nav a::after{content:"";position:absolute;left:12px;right:12px;bottom:6px;height:2px;background:var(--o);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.nav nav a:hover::after{transform:scaleX(1)}
+.nav .acts{display:flex;gap:6px;align-items:center;margin-left:auto}
+.nav .login{color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 14px}
+.nav .signup{background:#fff;color:#000;text-decoration:none;font-weight:700;font-size:15px;padding:12px 18px;border-radius:999px}
+.menubtn{display:none;width:46px;height:46px;border-radius:50%;border:0;background:#262626;cursor:pointer;align-items:center;justify-content:center}
+.menubtn span{display:block;width:18px;height:2px;background:#fff;position:relative}
+.menubtn span::before,.menubtn span::after{content:"";position:absolute;left:0;width:18px;height:2px;background:#fff}
+.menubtn span::before{top:-6px}.menubtn span::after{top:6px}
+#menu{position:fixed;inset:0;z-index:60;background:#000;color:#fff;display:none;flex-direction:column;padding:20px}
+#menu.open{display:flex}
+#menu .top{display:flex;justify-content:space-between;align-items:center;height:48px}
+#menu .close{width:46px;height:46px;border-radius:50%;border:0;background:#262626;color:#fff;font-size:26px;cursor:pointer}
+#menu nav{display:flex;flex-direction:column;margin-top:30px}
+#menu nav a{color:#fff;text-decoration:none;font-size:clamp(34px,10vw,48px);font-weight:800;letter-spacing:-.03em;padding:8px 0;overflow:hidden}
+#menu nav a span{display:inline-block}
+#menu .menucta{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+@media(max-width:860px){.nav nav,.nav .login{display:none}.menubtn{display:flex}}
+</style>
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="wm f" href="#top" aria-label="Mooovv home" style="color:#fff">m<span class="r"></span><span class="r up"></span><span class="r"></span>vv</a>
+    <nav aria-label="Main">
+      <a href="#how">How it works</a><a href="#vehicles">Vehicles</a><a href="#drive">Drive</a><a href="#business">Business</a><a href="#faq">Help</a>
+    </nav>
+    <div class="acts">
+      <a class="login" href="#app">Log in</a>
+      <a class="signup" href="#app">Sign up</a>
+      <button class="menubtn" id="menuOpen" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span></button>
+    </div>
+  </div>
+</header>
+<div id="menu" role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="top">
+    <span class="wm f" style="color:#fff">m<span class="r"></span><span class="r up"></span><span class="r"></span>vv</span>
+    <button class="close" id="menuClose" aria-label="Close menu">×</button>
+  </div>
+  <nav aria-label="Mobile">
+    <a href="#how"><span>How it works</span></a><a href="#vehicles"><span>Vehicles</span></a><a href="#drive"><span>Drive</span></a><a href="#business"><span>Business</span></a><a href="#faq"><span>Help</span></a>
+  </nav>
+  <div class="menucta"><a class="btn light" href="#top">Book a Mooovv</a><a class="btn ghost" href="#app">Log in</a></div>
+</div>
+
+<style>
+.hero{padding:112px 0 64px;position:relative}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;align-items:center}
+.hero h1{font-size:clamp(46px,6.4vw,86px);line-height:.98;font-weight:800;margin:0 0 18px}
+.hero h1 .ln{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 .w{display:inline-block}
+.hero h1 em{font-style:normal;color:var(--o)}
+.lede{font-size:clamp(17px,1.6vw,19px);color:var(--sub);max-width:32rem;margin:0 0 24px}
+.book{background:var(--tile);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:10px;max-width:34rem}
+.fld{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:0 16px;height:56px;border:2px solid transparent;transition:border-color .2s}
+.fld:focus-within{border-color:#000}
+.fld input{border:0;outline:0;font:500 16px Inter,sans-serif;flex:1;background:transparent}
+.fld .dot{width:10px;height:10px;border-radius:50%;background:#000;flex:none}.fld .sq{width:10px;height:10px;background:#000;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tabs{position:relative;display:flex;background:#fff;border-radius:14px;padding:4px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{position:relative;z-index:1;flex:1 0 auto;border:0;background:none;padding:0 14px;height:44px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer;transition:color .3s}
+.tab[aria-selected="true"]{color:#fff}
+.ind{position:absolute;z-index:0;top:4px;left:0;height:44px;border-radius:10px;background:#000;width:0}
+.quote{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:4px 4px 0}
+.quote .p{font-size:15px;color:var(--sub)}
+.quote .p b{font-family:Fredoka,Inter,sans-serif;font-size:28px;color:#000;margin:0 2px}
+.art{position:relative;background:var(--o);border-radius:36px;aspect-ratio:1/.92;overflow:hidden}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.dcard{position:absolute;left:5%;top:6%;background:#fff;border-radius:18px;padding:12px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 14px 40px rgba(0,0,0,.18)}
+.dcard .av{width:42px;height:42px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center;font-weight:800}
+.dcard b{display:block;font-size:15px}.dcard span{font-size:13px;color:var(--sub)}
+.eta{position:absolute;left:5%;bottom:6%;background:#000;color:#fff;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center}
+.eta i{width:8px;height:8px;border-radius:50%;background:#3ddc84;display:block}
+@media(max-width:900px){.hero{padding-top:96px}.hero .wrap{grid-template-columns:minmax(0,1fr);gap:32px}.book{max-width:none}}
+@media(max-width:560px){.tab{flex:1 1 0;padding:0 4px;font-size:13px}.quote .btn{width:100%}}
+</style>
+<section class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <h1><span class="ln"><span class="w">Big</span> <span class="w">stuff.</span></span><span class="ln"><span class="w">Moved</span> <span class="w"><em>easy.</em></span></span></h1>
+      <p class="lede" data-intro>Book a bakkie, van or truck in a few taps. Add loaders who carry it for you, and watch it on the map the whole way.</p>
+      <form class="book" id="book" data-intro>
+        <label class="fld"><span class="dot" aria-hidden="true"></span><span class="sr">Pickup address</span><input id="from" placeholder="Pickup address" autocomplete="street-address"></label>
+        <label class="fld"><span class="sq" aria-hidden="true"></span><span class="sr">Drop-off address</span><input id="to" placeholder="Where's it going?"></label>
+        <div class="tabs" role="tablist" aria-label="Vehicle" id="tabs"><span class="ind" id="ind" aria-hidden="true"></span></div>
+        <div class="quote">
+          <span class="p" aria-live="polite"><span id="vname">Bakkie</span> from <b id="price">R250</b><br><span id="vfits">Couch, fridge or a few boxes</span></span>
+          <button class="btn dark mag" type="submit">See prices</button>
+        </div>
+      </form>
+    </div>
+    <div class="art" id="art" aria-label="A Mooovv truck carrying a couch and boxes" role="img">
+      <svg viewBox="0 0 560 515" aria-hidden="true">
+        <rect x="0" y="400" width="560" height="115" fill="#E8492A"></rect>
+        <g id="road" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".55">
+          <line x1="-80" y1="455" x2="-30" y2="455"></line><line x1="30" y1="455" x2="80" y2="455"></line><line x1="140" y1="455" x2="190" y2="455"></line><line x1="250" y1="455" x2="300" y2="455"></line><line x1="360" y1="455" x2="410" y2="455"></line><line x1="470" y1="455" x2="520" y2="455"></line><line x1="580" y1="455" x2="630" y2="455"></line>
+        </g>
+        <ellipse id="shadow" cx="280" cy="400" rx="210" ry="12" fill="#000" opacity=".18"></ellipse>
+        <g id="truck">
+          <g id="truckBody">
+            <rect x="80" y="180" width="270" height="170" rx="16" fill="#000"></rect>
+            <path d="M350 236 H430 L488 296 V350 H350 Z" fill="#000"></path>
+            <path d="M368 254 H422 L462 296 H368 Z" fill="#FFD9CF"></path>
+            <rect x="476" y="318" width="16" height="12" rx="3" fill="#FFC23D"></rect>
+            <g id="sofa"><rect x="84" y="246" width="28" height="62" rx="11" fill="#fff"></rect><rect x="236" y="246" width="28" height="62" rx="11" fill="#fff"></rect><path d="M108 228 h132 a20 20 0 0 1 20 20 v40 h-172 v-40 a20 20 0 0 1 20 -20 z" fill="#fff"></path><rect x="88" y="282" width="172" height="26" rx="10" fill="#fff"></rect></g>
+            <g id="box1"><rect x="110" y="140" width="76" height="62" rx="6" fill="#F2C48D"></rect><rect x="141" y="140" width="14" height="62" fill="#D99A5B"></rect></g>
+            <g id="box2"><rect x="200" y="114" width="98" height="88" rx="6" fill="#F7D3A4"></rect><rect x="242" y="114" width="15" height="88" fill="#D99A5B"></rect></g>
+          </g>
+          <g class="wheel" id="wb"><circle cx="150" cy="356" r="40" fill="#E8492A" stroke="#fff" stroke-width="22"></circle><circle cx="150" cy="322" r="6" fill="#FF5A36"></circle></g>
+          <g class="wheel" id="wf"><circle cx="420" cy="356" r="40" fill="#E8492A" stroke="#fff" stroke-width="22"></circle><circle cx="420" cy="322" r="6" fill="#FF5A36"></circle></g>
+        </g>
+      </svg>
+      <div class="dcard" id="dcard"><span class="av">S</span><span><b>Driver arriving · 6 min</b><span>Panel van · 2 loaders</span></span></div>
+      <div class="eta" id="eta"><i></i>Live on the map</div>
+    </div>
+  </div>
+</section>
+
+<style>
+.mq{background:#000;color:#fff;overflow:hidden;padding:18px 0;white-space:nowrap}
+.mq-track{display:inline-flex;gap:40px;padding-right:40px;font-family:Fredoka,Inter,sans-serif;font-size:clamp(26px,4vw,44px);font-weight:700;align-items:center}
+.mq-track span{display:inline-flex;align-items:center;gap:40px}
+.mq-track i{width:.5em;height:.5em;border-radius:50%;border:.13em solid var(--o);display:inline-block}
+</style>
+<div class="mq" aria-hidden="true"><div class="mq-track" id="mq"></div></div>
+
+<style>
+section.blk{padding:96px 0}
+.h2{font-size:clamp(34px,4.6vw,56px);line-height:1.02;font-weight:800}
+.kick{font-weight:700;color:#B83A1C;font-size:14px;margin:0 0 12px}
+.steps{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:48px}
+.track{position:absolute;left:28px;right:28px;top:28px;height:4px;background:var(--line);border-radius:4px}
+.track b{position:absolute;inset:0;background:var(--o);border-radius:4px;transform-origin:left;transform:scaleX(1)}
+.step{position:relative;display:flex;flex-direction:column;gap:12px}
+.step .n{width:60px;height:60px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center;font-family:Fredoka,Inter,sans-serif;font-size:26px;border:5px solid #fff}
+.step h3{font-size:22px}.step p{margin:0;color:var(--sub)}
+@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr);gap:26px}.track{left:28px;right:auto;top:28px;bottom:28px;width:4px;height:auto}.track b{transform-origin:top}.step{flex-direction:row;align-items:flex-start;gap:18px}.step>div{padding-top:8px}}
+</style>
+<section class="blk" id="how">
+  <div class="wrap">
+    <p class="kick" data-reveal>How it works</p>
+    <h2 class="h2" data-reveal>Book a Mooovv in four steps</h2>
+    <div class="steps" id="steps">
+      <div class="track" aria-hidden="true"><b id="trackFill"></b></div>
+      <div class="step"><span class="n">1</span><div><h3>Say where</h3><p>Pickup and drop-off. Your current location is filled in for you.</p></div></div>
+      <div class="step"><span class="n">2</span><div><h3>Pick a vehicle</h3><p>Tap what you're moving and see the vehicles it fits in, with prices.</p></div></div>
+      <div class="step"><span class="n">3</span><div><h3>Meet your driver</h3><p>A checked driver nearby accepts. Watch them arrive and call them in the app.</p></div></div>
+      <div class="step"><span class="n">4</span><div><h3>Load, go, done</h3><p>Track it to your door, pay by card or cash, then rate your driver.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#vehicles{background:var(--tile)}
+.vhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
+.vhead p{margin:0;color:var(--sub);max-width:28rem}
+.vgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:40px;perspective:900px}
+.vc{background:#fff;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:8px;border:0;text-align:left;cursor:pointer;transform-style:preserve-3d;transition:box-shadow .3s;will-change:transform}
+.vc:hover{box-shadow:0 24px 50px rgba(0,0,0,.12)}
+.vc svg{width:84px;height:52px}
+.vc h3{font-size:20px}.vc .fits{color:var(--sub);font-size:15px;line-height:1.4;flex:1}
+.vc .from{font-size:15px}.vc .from b{font-family:Fredoka,Inter,sans-serif;font-size:24px}
+.vc .km{display:block;color:var(--sub);font-size:14px}
+.vc .go{margin-top:8px;font-weight:700;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.vc .go::after{content:"→";transition:transform .25s}.vc:hover .go::after{transform:translateX(4px)}
+@media(max-width:1100px){.vgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.vgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.vc{padding:16px}}
+</style>
+<section class="blk" id="vehicles">
+  <div class="wrap">
+    <div class="vhead">
+      <div><p class="kick" data-reveal>Vehicles</p><h2 class="h2" data-reveal>The right ride<br>for your stuff</h2></div>
+      <p data-reveal>Tell us what you're moving and we'll match a vehicle it fits in. You see the full price before you book.</p>
+    </div>
+    <div class="vgrid" id="vgrid"></div>
+  </div>
+</section>
+
+<style>
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{border-radius:32px;padding:clamp(26px,4vw,44px);display:flex;flex-direction:column;gap:16px;overflow:hidden;position:relative}
+.card h2{font-size:clamp(28px,3.4vw,40px);line-height:1.05;font-weight:800}
+.card p{margin:0;font-size:17px}
+.loaders{background:var(--peach)}
+.people{display:flex;gap:10px;margin-top:auto}
+.people span{width:56px;height:56px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center;font-weight:800}
+.people span:nth-child(odd){background:var(--o)}
+.safe{background:#000;color:#fff}
+.safe ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px;color:#e0e0e0}
+.safe li{display:flex;gap:12px}.safe li b{color:#fff}
+.safe li::before{content:"";flex:none;width:22px;height:22px;margin-top:2px;border-radius:50%;border:5px solid var(--o)}
+@media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="blk">
+  <div class="wrap duo">
+    <div class="card loaders" data-reveal>
+      <h2>Need hands?<br>Add loaders.</h2>
+      <p>Up to 4 loaders come with your driver to carry, lift and load. <b>R150 each</b>, shown in your price before you book. Stairs or no lift? Just say so.</p>
+      <div class="people" id="people" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+    </div>
+    <div class="card safe" data-reveal>
+      <h2>Safe from pickup to drop-off</h2>
+      <ul>
+        <li><span><b>Checked drivers.</b> Licence, PrDP and licence disc reviewed before anyone drives.</span></li>
+        <li><span><b>Live tracking.</b> See your truck on the map from pickup to your door.</span></li>
+        <li><span><b>Pay how you like.</b> Card through Paystack, or cash to the driver.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+#drive{background:var(--o);overflow:hidden}
+#drive .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+#drive .h2{font-size:clamp(40px,6vw,76px)}
+#drive p.l{font-size:18px;max-width:30rem;color:#1a1a1a;margin:20px 0 26px}
+.ctas{display:flex;flex-wrap:wrap;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stat{background:#000;color:#fff;border-radius:24px;padding:24px}
+.stat b{font-family:Fredoka,Inter,sans-serif;font-size:clamp(38px,5vw,56px);line-height:1;display:block}
+.stat span{color:#e0e0e0;font-size:15px}
+@media(max-width:860px){#drive .wrap{grid-template-columns:minmax(0,1fr)}.ctas .btn{flex:1 1 100%}}
+</style>
+<section class="blk" id="drive">
+  <div class="wrap">
+    <div>
+      <p class="kick" style="color:#000" data-reveal>Drive with Mooovv</p>
+      <h2 class="h2" data-reveal>Got a bakkie?<br>Earn with it.</h2>
+      <p class="l" data-reveal>Sign up in the same app, get approved, then tap GO whenever you're free. Jobs near you pop up with the pay shown upfront.</p>
+      <div class="ctas" data-reveal><a class="btn dark mag" href="#app">Start driving</a><a class="btn light mag" href="#faq">What you need</a></div>
+    </div>
+    <div class="stats" id="stats">
+      <div class="stat"><b><span class="count" data-to="80">80</span>%</b><span>of every fare is yours</span></div>
+      <div class="stat"><b>Weekly</b><span>payouts to your bank</span></div>
+      <div class="stat"><b><span class="count" data-to="5">5</span></b><span>vehicle types, bakkie to tipper</span></div>
+      <div class="stat"><b>You</b><span>choose when you work</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#business .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.biz{background:var(--tile)}.app{background:#000;color:#fff}
+.stores{display:flex;flex-wrap:wrap;gap:10px}
+.store{border:1.5px solid #fff;border-radius:14px;padding:10px 18px;text-decoration:none;color:#fff;display:flex;flex-direction:column;line-height:1.25}
+.store small{color:#bdbdbd;font-size:12px}.store b{font-size:17px}
+@media(max-width:860px){#business .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="blk" id="business">
+  <div class="wrap">
+    <div class="card biz" data-reveal>
+      <h2>Mooovv for business</h2>
+      <p style="color:var(--sub)">Furniture shops, builders and offices: book deliveries and site clean-ups for your customers from one account. [Business pricing and invoicing details]</p>
+      <a href="mailto:business@mooovv.co.za" style="font-weight:700">business@mooovv.co.za</a>
+    </div>
+    <div class="card app" id="app" data-reveal>
+      <h2>Get the app</h2>
+      <p style="color:#e0e0e0">Mooovv is coming to Android and iPhone. One app to book a Mooovv, or to drive.</p>
+      <div class="stores"><a class="store mag" href="#app"><small>Coming soon on</small><b>Google Play</b></a><a class="store mag" href="#app"><small>Coming soon on the</small><b>App Store</b></a></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.faq{max-width:860px}
+.q{border-bottom:1px solid var(--line)}
+.q button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;background:none;border:0;padding:22px 0;font-size:clamp(17px,2vw,20px);font-weight:700;text-align:left;cursor:pointer}
+.q .pl{flex:none;width:34px;height:34px;border-radius:50%;background:var(--tile);position:relative;transition:background .3s,transform .4s}
+.q .pl::before,.q .pl::after{content:"";position:absolute;left:10px;right:10px;top:16px;height:2px;background:#000}
+.q .pl::after{transform:rotate(90deg);transition:transform .3s}
+.q button[aria-expanded="true"] .pl{background:var(--o);transform:rotate(180deg)}
+.q button[aria-expanded="true"] .pl::after{transform:rotate(0)}
+.q .a{overflow:hidden;height:0}
+.q .a p{margin:0;padding:0 0 22px;color:var(--sub);font-size:16px;max-width:44rem}
+</style>
+<section class="blk" id="faq" style="padding-top:0">
+  <div class="wrap faq">
+    <h2 class="h2" data-reveal style="margin-bottom:18px">Questions</h2>
+    <div id="faqs"></div>
+  </div>
+</section>
+
+<style>
+footer{background:#000;color:#fff;padding:64px 0 32px}
+footer .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:40px}
+footer .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 56px}
+footer .cols div{display:flex;flex-direction:column;gap:10px}
+footer .cols a{color:#bdbdbd;text-decoration:none}footer .cols a:hover{color:#fff}
+footer .big{font-size:clamp(70px,17vw,220px);margin-top:48px;color:#fff;opacity:.95}
+footer .legal{border-top:1px solid #262626;margin-top:24px;padding-top:20px;color:#9e9e9e;font-size:14px}
+@media(max-width:640px){footer .cols{grid-template-columns:repeat(2,minmax(0,1fr))}footer{padding-bottom:110px}}
+.mcta{display:none}
+@media(max-width:860px){.mcta{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:40;background:#fff;border-radius:18px;padding:10px 10px 10px 16px;align-items:center;gap:10px;box-shadow:0 12px 40px rgba(0,0,0,.2)}.mcta span{flex:1;font-size:14px;color:var(--sub)}.mcta b{color:#000}}
+</style>
+<footer>
+  <div class="wrap">
+    <div class="top">
+      <div><span class="wm f">m<span class="r"></span><span class="r up"></span><span class="r"></span>vv</span><p style="color:#bdbdbd;margin:12px 0 0">Big stuff. Moved easy.</p></div>
+      <div class="cols">
+        <div><b>Move</b><a href="#how">How it works</a><a href="#vehicles">Vehicles &amp; prices</a><a href="#business">Business</a></div>
+        <div><b>Drive</b><a href="#drive">Earn with Mooovv</a><a href="#faq">Requirements</a></div>
+        <div><b>Company</b><a href="#faq">Help</a><a href="#top">Privacy (POPIA)</a><a href="#top">Terms</a></div>
+      </div>
+    </div>
+    <div class="wm f big" aria-hidden="true">m<span class="r"></span><span class="r up"></span><span class="r"></span>vv</div>
+    <p class="legal">© 2026 Mooovv · Durban, South Africa</p>
+  </div>
+</footer>
+<div class="mcta" id="mcta"><span>Bakkie from <b>R250</b></span><a class="btn dark" href="#top" style="min-height:48px">Book a Mooovv</a></div>
+
+<style>
+#sheet{position:fixed;inset:0;z-index:70;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
+#sheet.open{display:flex}
+#sheet .panel{background:#fff;width:min(560px,100%);border-radius:28px 28px 0 0;padding:20px 20px 28px;max-height:90vh;overflow:auto}
+@media(min-width:700px){#sheet{align-items:center}#sheet .panel{border-radius:28px}}
+#sheet .grab{width:44px;height:5px;border-radius:3px;background:#ddd;margin:0 auto 14px}
+#sheet h3{font-size:24px}
+#sheet .route{color:var(--sub);margin:4px 0 14px;font-size:15px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;background:none;border:2px solid transparent;border-radius:18px;padding:12px;cursor:pointer;text-align:left}
+.opt[aria-pressed="true"]{border-color:#000}
+.opt svg{width:72px;height:44px;flex:none}
+.opt .nm{flex:1}.opt .nm b{display:block;font-size:17px}.opt .nm span{color:var(--sub);font-size:14px}
+.opt .pr{font-family:Fredoka,Inter,sans-serif;font-size:22px}
+#sheet .note{font-size:13px;color:var(--sub);margin:12px 0 16px}
+</style>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="panel">
+    <div class="grab" aria-hidden="true"></div>
+    <h3 id="sheetTitle">Choose your Mooovv</h3>
+    <p class="route" id="sheetRoute"></p>
+    <div id="opts"></div>
+    <p class="note">Starting prices. The app adds the distance on the road route and any loaders before you book.</p>
+    <a class="btn dark" href="#app" id="sheetGo" style="width:100%">Continue in the app</a>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+{
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const rand = (c) => 'R' + Math.round(c).toLocaleString('en-ZA');
+  const truckSvg = '<svg viewBox="0 0 72 44" aria-hidden="true"><rect x="2" y="6" width="44" height="26" rx="3" fill="#000"></rect><path d="M46 12 H56 L64 22 V32 H46 Z" fill="#000"></path><circle cx="16" cy="36" r="6" fill="#fff" stroke="#FF5A36" stroke-width="4"></circle><circle cx="56" cy="36" r="6" fill="#fff" stroke="#FF5A36" stroke-width="4"></circle></svg>';
+
+  const V = [
+    { id: 'bakkie', tab: 'Bakkie', name: 'Bakkie', fits: 'Couch, fridge or a few boxes', from: 250, km: 12 },
+    { id: 'van', tab: 'Van', name: 'Panel van', fits: 'Bedroom or student move', from: 380, km: 15 },
+    { id: 'flatbed', tab: 'Flatbed', name: 'Flatbed', fits: 'Long items, planks, sheds', from: 620, km: 19 },
+    { id: 'furniture', tab: 'Truck', name: 'Furniture truck', fits: 'Full house move', from: 780, km: 22 },
+    { id: 'tipper', tab: 'Tipper', name: 'Tipper truck', fits: 'Rubble, sand, garden refuse', from: 950, km: 25 },
+  ];
+  const FAQ = [
+    ['How is the price worked out?', 'A base fare for the vehicle, plus a price per kilometre on the road route, plus R150 for each loader. You see the full price before you book.'],
+    ['Can I cancel?', 'Yes, free of charge until loading starts. Card payments are refunded automatically.'],
+    ['What do I need to drive with Mooovv?', "Your own bakkie, van or truck, a valid driver's licence, the vehicle licence disc, and a PrDP for heavier trucks. You upload photos in the app."],
+    ['When do drivers get paid?', "Card earnings are paid to your bank account weekly. On cash jobs you keep the cash and Mooovv's fee comes off your next payout."],
+    ['Where does Mooovv work?', 'We are starting in Durban and surrounds, from Ballito to Amanzimtoti and inland to Hillcrest.'],
+  ];
+
+  const hasG = typeof window.gsap !== 'undefined';
+  const mm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const anim = hasG && !mm.matches;
+  if (hasG && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+  // ---------- Build repeated parts ----------
+  const tabs = $('#tabs');
+  V.forEach((v, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tab'; b.setAttribute('role', 'tab'); b.textContent = v.tab;
+    b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+    b.addEventListener('click', () => setVehicle(i));
+    tabs.appendChild(b);
+  });
+  const tabEls = $$('.tab', tabs);
+
+  $('#vgrid').innerHTML = V.map((v, i) => `<button class="vc" type="button" data-i="${i}">${truckSvg}<h3>${v.name}</h3><span class="fits">${v.fits}</span><span class="from">From <b>${rand(v.from)}</b><span class="km">+ R${v.km}/km</span></span><span class="go">Book a ${v.tab.toLowerCase()}</span></button>`).join('');
+  $$('.vc').forEach((c) => c.addEventListener('click', () => { setVehicle(+c.dataset.i); $('#top').scrollIntoView({ behavior: anim ? 'smooth' : 'auto' }); }));
+
+  $('#faqs').innerHTML = FAQ.map(([q, a], i) => `<div class="q"><button type="button" aria-expanded="false" aria-controls="a${i}" id="q${i}">${q}<span class="pl" aria-hidden="true"></span></button><div class="a" id="a${i}" role="region" aria-labelledby="q${i}"><p>${a}</p></div></div>`).join('');
+
+  const word = '<span>Bakkie</span><i></i><span>Panel van</span><i></i><span>Flatbed</span><i></i><span>Furniture truck</span><i></i><span>Tipper</span><i></i><span>Loaders</span><i></i>';
+  $('#mq').innerHTML = word + word + word + word;
+
+  // ---------- Vehicle picker ----------
+  let cur = 0;
+  const priceEl = $('#price');
+  const shown = { v: V[0].from };
+  function placeIndicator(instant) {
+    const t = tabEls[cur], ind = $('#ind');
+    const to = { x: t.offsetLeft, width: t.offsetWidth };
+    if (anim && !instant) gsap.to(ind, { ...to, duration: 0.5, ease: 'power3.out' });
+    else { ind.style.transform = `translateX(${to.x}px)`; ind.style.width = to.width + 'px'; }
+  }
+  function setVehicle(i) {
+    cur = i;
+    tabEls.forEach((t, j) => t.setAttribute('aria-selected', j === i ? 'true' : 'false'));
+    tabEls[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    placeIndicator(false);
+    $('#vname').textContent = V[i].name;
+    $('#vfits').textContent = V[i].fits;
+    $('#mcta b').textContent = rand(V[i].from);
+    $('#mcta span').firstChild.textContent = V[i].name + ' from ';
+    if (anim) {
+      gsap.to(shown, { v: V[i].from, duration: 0.7, ease: 'power2.out', onUpdate: () => { priceEl.textContent = rand(shown.v); } });
+      gsap.fromTo(priceEl, { y: -6 }, { y: 0, duration: 0.4, ease: 'back.out(3)' });
+      gsap.timeline()
+        .to('#truckBody', { scaleY: 0.92, scaleX: 1.04, transformOrigin: '50% 100%', duration: 0.12, ease: 'power2.in' })
+        .to('#truckBody', { scaleY: 1, scaleX: 1, duration: 0.6, ease: 'elastic.out(1, 0.35)' })
+        .fromTo(['#box1', '#box2'], { y: 0 }, { y: -26, duration: 0.22, yoyo: true, repeat: 1, ease: 'power2.out', stagger: 0.07 }, 0.05);
+    } else priceEl.textContent = rand(V[i].from);
+  }
+  window.addEventListener('resize', () => placeIndicator(true));
+  placeIndicator(true);
+
+  // ---------- Price sheet ----------
+  const sheet = $('#sheet'), panel = $('.panel', sheet);
+  let lastFocus = null;
+  function renderOpts() {
+    $('#opts').innerHTML = V.map((v, i) => `<button class="opt" type="button" data-i="${i}" aria-pressed="${i === cur}">${truckSvg}<span class="nm"><b>${v.name}</b><span>${v.fits}</span></span><span class="pr">${rand(v.from)}</span></button>`).join('');
+    $$('.opt').forEach((o) => o.addEventListener('click', () => { setVehicle(+o.dataset.i); $$('.opt').forEach((x) => x.setAttribute('aria-pressed', x === o ? 'true' : 'false')); $('#sheetGo').textContent = `Continue with ${V[cur].name}`; }));
+  }
+  function openSheet() {
+    lastFocus = document.activeElement;
+    const from = $('#from').value.trim() || 'Your location', to = $('#to').value.trim() || 'your drop-off';
+    $('#sheetRoute').textContent = `${from} → ${to}`;
+    $('#sheetGo').textContent = `Continue with ${V[cur].name}`;
+    renderOpts();
+    sheet.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    if (anim) {
+      gsap.fromTo(sheet, { backgroundColor: 'rgba(0,0,0,0)' }, { backgroundColor: 'rgba(0,0,0,0.45)', duration: 0.3 });
+      gsap.fromTo(panel, { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'power3.out' });
+      gsap.from('.opt', { x: -30, opacity: 0, stagger: 0.06, duration: 0.45, ease: 'power3.out', delay: 0.12 });
+    }
+    $('.opt[aria-pressed="true"]').focus();
+  }
+  function closeSheet() {
+    const done = () => { sheet.classList.remove('open'); document.body.style.overflow = ''; lastFocus && lastFocus.focus(); };
+    if (anim) gsap.to(panel, { y: 60, opacity: 0, duration: 0.25, ease: 'power2.in', onComplete: done });
+    else done();
+  }
+  $('#book').addEventListener('submit', (e) => { e.preventDefault(); openSheet(); });
+  sheet.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); });
+  $('#sheetGo').addEventListener('click', closeSheet);
+
+  // ---------- Mobile menu ----------
+  const menu = $('#menu');
+  function openMenu() {
+    menu.classList.add('open');
+    $('#menuOpen').setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+    if (anim) {
+      gsap.fromTo(menu, { clipPath: 'circle(0% at 92% 34px)' }, { clipPath: 'circle(150% at 92% 34px)', duration: 0.6, ease: 'power3.inOut' });
+      gsap.from('#menu nav a span', { yPercent: 110, stagger: 0.06, duration: 0.6, ease: 'power3.out', delay: 0.2 });
+      gsap.from('#menu .menucta .btn', { y: 20, opacity: 0, stagger: 0.08, duration: 0.5, delay: 0.45 });
+    }
+    $('#menuClose').focus();
+  }
+  function closeMenu() {
+    const done = () => { menu.classList.remove('open'); $('#menuOpen').setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; };
+    if (anim) gsap.to(menu, { clipPath: 'circle(0% at 92% 34px)', duration: 0.45, ease: 'power3.in', onComplete: done });
+    else done();
+  }
+  $('#menuOpen').addEventListener('click', openMenu);
+  $('#menuClose').addEventListener('click', closeMenu);
+  $$('#menu a').forEach((a) => a.addEventListener('click', closeMenu));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (sheet.classList.contains('open')) closeSheet();
+    else if (menu.classList.contains('open')) closeMenu();
+  });
+
+  // ---------- FAQ accordion ----------
+  $$('.q button').forEach((b) => b.addEventListener('click', () => {
+    const open = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', String(open));
+    const a = b.nextElementSibling;
+    if (anim) gsap.to(a, { height: open ? 'auto' : 0, duration: 0.45, ease: 'power3.inOut' });
+    else a.style.height = open ? 'auto' : '0px';
+  }));
+
+  // ---------- Motion ----------
+  if (anim) {
+    // Intro: wheels roll in, letters pop, curtain lifts, hero builds.
+    const loader = document.createElement('div');
+    loader.setAttribute('aria-hidden', 'true');
+    loader.style.cssText = 'position:fixed;inset:0;z-index:100;background:#000;display:grid;place-items:center';
+    loader.innerHTML = '<span class="wm f" style="color:#fff;font-size:clamp(64px,14vw,120px)"><b class="lm" style="font-weight:700">m</b><span class="r lr"></span><span class="r up lr"></span><span class="r lr"></span><b class="lm" style="font-weight:700">vv</b></span>';
+    loader.style.pointerEvents = 'none'; // never blocks taps, even mid-animation
+    document.body.appendChild(loader);
+    document.body.style.overflow = 'hidden';
+    const unlock = () => { loader.remove(); document.body.style.overflow = ''; };
+    setTimeout(unlock, 4000); // safety net if anything stalls
+
+    const intro = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: unlock });
+    intro
+      .from('.lr', { x: -window.innerWidth * 0.6, rotation: -540, duration: 0.9, stagger: { each: 0.08, from: 'end' }, ease: 'power3.out' })
+      .from('.lm', { scale: 0, duration: 0.5, ease: 'back.out(2.5)', stagger: 0.1 }, '-=0.25')
+      .to(loader, { yPercent: -100, duration: 0.7, ease: 'power4.inOut' }, '+=0.25')
+      .call(() => loader.remove())
+      .from('.hero h1 .w', { yPercent: 115, duration: 0.9, stagger: 0.08 }, '-=0.35')
+      .from('[data-intro]', { y: 30, opacity: 0, duration: 0.7, stagger: 0.1 }, '-=0.6')
+      .from('#art', { scale: 0.92, opacity: 0, duration: 0.8 }, '<')
+      .from('#truck', { x: -620, duration: 1.3, ease: 'power3.out' }, '<0.1')
+      .from('#sofa', { y: -180, opacity: 0, duration: 0.7, ease: 'bounce.out' }, '-=0.5')
+      .from(['#box1', '#box2'], { y: -220, opacity: 0, duration: 0.7, stagger: 0.12, ease: 'bounce.out' }, '-=0.45')
+      .from('#dcard', { scale: 0.6, opacity: 0, y: 20, duration: 0.6, ease: 'back.out(2)' }, '-=0.3')
+      .from('#eta', { x: 40, opacity: 0, duration: 0.5 }, '-=0.3');
+
+    // Idle life in the hero
+    gsap.to('.wheel', { rotation: 360, transformOrigin: '50% 50%', repeat: -1, ease: 'none', duration: 1.1 });
+    gsap.to('#road', { x: -110, repeat: -1, ease: 'none', duration: 0.55 });
+    gsap.to('#truckBody', { y: -3, yoyo: true, repeat: -1, duration: 0.28, ease: 'sine.inOut' });
+    gsap.to('#dcard', { y: -8, yoyo: true, repeat: -1, duration: 2.2, ease: 'sine.inOut', delay: 4 });
+
+    // Hero art follows the pointer a little
+    const art = $('#art');
+    if (window.matchMedia('(pointer: fine)').matches) {
+      const tx = gsap.quickTo('#truck', 'x', { duration: 0.8, ease: 'power3.out' });
+      const dx = gsap.quickTo('#dcard', 'x', { duration: 0.8, ease: 'power3.out' });
+      art.addEventListener('pointermove', (e) => { const r = art.getBoundingClientRect(); const p = (e.clientX - r.left) / r.width - 0.5; tx(p * 40); dx(p * -24); });
+      art.addEventListener('pointerleave', () => { tx(0); dx(0); });
+    }
+
+    // Nav hides on scroll down, returns on scroll up
+    const nav = $('#nav');
+    ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (s) => { nav.style.transform = s.direction === 1 && s.scroll() > 140 && !menu.classList.contains('open') ? 'translateY(-100%)' : ''; } });
+
+    // Marquee drifts; scrolling speeds it up
+    const mq = gsap.to('#mq', { xPercent: -50, repeat: -1, duration: 26, ease: 'none' });
+    ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (s) => { const v = Math.min(Math.abs(s.getVelocity()) / 300, 6); gsap.to(mq, { timeScale: 1 + v, duration: 0.2, overwrite: true }); gsap.to(mq, { timeScale: 1, duration: 1.2, delay: 0.25 }); } });
+
+    // Section reveals
+    $$('[data-reveal]').forEach((el) => gsap.from(el, { y: 50, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
+
+    // Steps: the line fills as you scroll, steps pop in
+    const vertical = window.matchMedia('(max-width: 860px)').matches;
+    gsap.fromTo('#trackFill', vertical ? { scaleY: 0, scaleX: 1 } : { scaleX: 0 }, { ...(vertical ? { scaleY: 1 } : { scaleX: 1 }), ease: 'none', scrollTrigger: { trigger: '#steps', start: 'top 75%', end: 'bottom 55%', scrub: 0.6 } });
+    $$('.step').forEach((s, i) => {
+      gsap.from(s.querySelector('.n'), { scale: 0, rotation: -120, duration: 0.6, ease: 'back.out(2)', scrollTrigger: { trigger: s, start: 'top 82%' } });
+      gsap.from(s.querySelector('div'), { y: 30, opacity: 0, duration: 0.7, delay: 0.1, scrollTrigger: { trigger: s, start: 'top 82%' } });
+    });
+
+    // Vehicle cards: stagger in, tilt toward the pointer, wheels spin on hover
+    gsap.from('.vc', { y: 60, opacity: 0, rotationX: -20, duration: 0.8, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: '#vgrid', start: 'top 85%' } });
+    if (window.matchMedia('(pointer: fine)').matches) {
+      $$('.vc').forEach((c) => {
+        const rx = gsap.quickTo(c, 'rotationX', { duration: 0.4 }), ry = gsap.quickTo(c, 'rotationY', { duration: 0.4 });
+        const wheels = $$('circle', c);
+        c.addEventListener('pointermove', (e) => { const r = c.getBoundingClientRect(); rx(((e.clientY - r.top) / r.height - 0.5) * -14); ry(((e.clientX - r.left) / r.width - 0.5) * 14); });
+        c.addEventListener('pointerenter', () => gsap.to($('svg', c), { x: 8, duration: 0.4, ease: 'power2.out' }));
+        c.addEventListener('pointerleave', () => { rx(0); ry(0); gsap.to($('svg', c), { x: 0, duration: 0.4 }); });
+      });
+    }
+
+    // Loader people hop in
+    gsap.from('#people span', { y: 40, opacity: 0, stagger: 0.1, duration: 0.6, ease: 'back.out(2.5)', scrollTrigger: { trigger: '#people', start: 'top 90%' } });
+
+    // Driver stats count up
+    $$('.count').forEach((el) => {
+      const o = { v: 0 }, to = +el.dataset.to;
+      gsap.to(o, { v: to, duration: 1.6, ease: 'power2.out', onUpdate: () => { el.textContent = Math.round(o.v); }, scrollTrigger: { trigger: el, start: 'top 85%' } });
+    });
+    gsap.from('.stat', { y: 40, opacity: 0, scale: 0.94, stagger: 0.1, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: '#stats', start: 'top 85%' } });
+
+    // Footer wordmark wheels roll in
+    gsap.from('footer .big .r', { x: -300, rotation: -540, stagger: 0.1, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: 'footer .big', start: 'top 95%' } });
+
+    // Mobile booking bar appears once the hero is gone
+    const mcta = $('#mcta');
+    gsap.set(mcta, { yPercent: 150 });
+    ScrollTrigger.create({ trigger: '.hero', start: 'bottom 80px', onEnter: () => gsap.to(mcta, { yPercent: 0, duration: 0.5, ease: 'back.out(1.6)' }), onLeaveBack: () => gsap.to(mcta, { yPercent: 150, duration: 0.3 }) });
+
+    // Magnetic buttons
+    if (window.matchMedia('(pointer: fine)').matches) {
+      $$('.mag').forEach((b) => {
+        const x = gsap.quickTo(b, 'x', { duration: 0.4, ease: 'power3.out' }), y = gsap.quickTo(b, 'y', { duration: 0.4, ease: 'power3.out' });
+        b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); x((e.clientX - r.left - r.width / 2) * 0.25); y((e.clientY - r.top - r.height / 2) * 0.35); });
+        b.addEventListener('pointerleave', () => { x(0); y(0); });
+      });
+    }
+
+    // If someone turns Reduce Motion on mid-visit, stop everything.
+    mm.addEventListener('change', (e) => { if (e.matches) { gsap.globalTimeline.clear(); ScrollTrigger.getAll().forEach((t) => t.kill()); gsap.set('*', { clearProps: 'transform,opacity' }); loader.remove(); document.body.style.overflow = ''; } });
+  }
+}
+</script>
+</body>
+</html>
