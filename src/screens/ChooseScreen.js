@@ -142,6 +142,9 @@ export default function ChooseScreen({ pickup, dropoff, initialVehicleId, initia
               </Pressable>
             );
           })}
+          {quote?.waiting_fee_cents ? (
+            <Text style={styles.feeNote}>Prices include a {rands(quote.waiting_fee_cents)} waiting fee for loading and offloading.</Text>
+          ) : null}
           {error ? <Notice tone="error" text={error} style={{ marginTop: 8 }} /> : null}
         </ScrollView>
 
@@ -176,6 +179,7 @@ export default function ChooseScreen({ pickup, dropoff, initialVehicleId, initia
 }
 
 const styles = StyleSheet.create({
+  feeNote: { fontSize: 13, color: C.sub, marginTop: 6, marginHorizontal: 4 },
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: '#fff', borderTopLeftRadius: R.xl, borderTopRightRadius: R.xl, paddingHorizontal: 16, paddingTop: 10 },
   title: { fontSize: 20, fontWeight: '700', color: C.ink, textAlign: 'center' },
   route: { fontSize: 14, color: C.sub, textAlign: 'center', marginTop: 2, marginBottom: 12 },

@@ -7,7 +7,7 @@ export type VehicleType = {
 };
 export type Settings = {
   platform_fee_pct: number; helper_cents: number; min_fare_cents: number;
-  search_radius_km: number; request_expiry_min: number;
+  search_radius_km: number; request_expiry_min: number; waiting_fee_cents?: number;
 };
 
 // Must match ITEMS in the app (src/data.js). Units = space taken in a vehicle.
@@ -48,12 +48,13 @@ export async function loadPricing(admin: SupabaseClient) {
   return { types: t.data as VehicleType[], settings: s.data as Settings };
 }
 
-/** Price rounded to whole rands; driver keeps everything except the platform fee. */
+/** Price rounded to whole rands, including the flat waiting fee per trip; driver keeps everything except the platform fee. */
 export function price(vt: VehicleType, s: Settings, km: number, helpers: number) {
-  const raw = vt.base_cents + vt.per_km_cents * km + helpers * s.helper_cents;
+  const waiting_fee_cents = Number(s.waiting_fee_cents ?? 0);
+  const raw = vt.base_cents + vt.per_km_cents * km + helpers * s.helper_cents + waiting_fee_cents;
   const price_cents = Math.max(s.min_fare_cents, Math.round(raw / 100) * 100);
   const driver_payout_cents = Math.round((price_cents * (100 - Number(s.platform_fee_pct))) / 100);
-  return { price_cents, driver_payout_cents };
+  return { price_cents, driver_payout_cents, waiting_fee_cents };
 }
 
 export function cleanHelpers(v: unknown): number {

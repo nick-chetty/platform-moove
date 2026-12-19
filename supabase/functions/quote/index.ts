@@ -25,6 +25,7 @@ serve(async (req) => {
   return json({
     route: r,
     helper_cents: settings.helper_cents,
+    waiting_fee_cents: Number(settings.waiting_fee_cents ?? 0),
     options: types.map((vt) => ({
       vehicle_type: vt.id,
       ...price(vt, settings, r.distance_km, helpers),

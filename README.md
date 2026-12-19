@@ -136,6 +136,7 @@ People want a driver now, so the app never lets them book and then wait for noth
 
 Supabase → Table editor:
 - `vehicle_types`: base fare and per-km price (in **cents**) per vehicle.
+- `settings.waiting_fee_cents` (default 5000 = R50): flat waiting fee added to every trip for loading and offloading. Set to 0 to switch it off.
 - `settings`: platform fee %, loader price, minimum fare, search radius, how long requests wait before expiring.
 
 Changes apply instantly, no app update needed.
