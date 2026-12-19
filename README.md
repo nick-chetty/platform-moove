@@ -66,7 +66,7 @@ supabase secrets set \
   PAYSTACK_SECRET_KEY=sk_test_xxx \
   WEBHOOK_SECRET=$(openssl rand -hex 24)
 
-supabase functions deploy          # deploys all 9 functions
+supabase functions deploy          # deploys all 10 functions
 ```
 
 Then add the push-notification webhook: Database → **Webhooks** → Create:

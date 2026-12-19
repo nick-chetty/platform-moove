@@ -3,7 +3,8 @@ import { View, Text, StyleSheet, Pressable, ScrollView, Alert } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import { supabase } from '../lib/supabase';
-import { intlPhone } from '../lib/api';
+import { fn, intlPhone } from '../lib/api';
+import { stopDriverTracking } from '../lib/backgroundLocation';
 import { useApp } from '../state';
 import { Button, Field, Notice, Row } from '../components/ui';
 import { emailOk } from './auth/ProfileSetup';
@@ -17,6 +18,33 @@ export default function AccountScreen({ onDrive, onRide, onBank }) {
   const [email, setEmail] = useState(profile?.email ?? '');
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+
+  // Required by Apple and Google: delete the account from inside the app.
+  const deleteAccount = () =>
+    Alert.alert(
+      'Delete your account?',
+      'Your name, phone number, email' + (driver ? ', driver documents and bank details' : '') +
+        ' are removed and you are signed out. Past trips and payments stay on record without your details, for tax purposes. This cannot be undone.',
+      [
+        { text: 'Keep my account', style: 'cancel' },
+        {
+          text: 'Delete account',
+          style: 'destructive',
+          onPress: async () => {
+            setBusy(true);
+            setError(null);
+            try {
+              await fn('delete-account', {});
+              await stopDriverTracking();
+              await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+            } catch (e) {
+              setError(e.message);
+              setBusy(false);
+            }
+          },
+        },
+      ],
+    );
 
   const save = async () => {
     if (!emailOk(email.trim())) return setError('That email address looks wrong');
@@ -84,7 +112,9 @@ export default function AccountScreen({ onDrive, onRide, onBank }) {
           </>
         ) : null}
         <Row icon="help-circle-outline" title="Help" subtitle="support@mooovv.co.za" />
-        <Row icon="logout" title="Sign out" last onPress={() => Alert.alert('Sign out?', undefined, [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign out', style: 'destructive', onPress: signOut }])} />
+        {error && !editing ? <Notice tone="error" text={error} style={{ marginVertical: 8 }} /> : null}
+        <Row icon="logout" title="Sign out" onPress={() => Alert.alert('Sign out?', undefined, [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign out', style: 'destructive', onPress: signOut }])} />
+        <Row icon="account-remove-outline" title="Delete account" subtitle="Remove your details from Mooovv" last onPress={busy ? undefined : deleteAccount} />
       </ScrollView>
     </SafeAreaView>
   );

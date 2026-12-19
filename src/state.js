@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './lib/supabase';
+import { stopDriverTracking } from './lib/backgroundLocation';
 import { registerForPush } from './lib/device';
 
 const Ctx = createContext(null);
@@ -72,6 +73,7 @@ export function AppProvider({ children }) {
 
   const signOut = useCallback(async () => {
     if (driver?.online) await supabase.rpc('set_online', { p_online: false });
+    await stopDriverTracking();
     await supabase.auth.signOut();
     setMode('rider');
   }, [driver, setMode]);

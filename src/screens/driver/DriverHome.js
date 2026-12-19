@@ -7,6 +7,7 @@ import { Button, Grabber, Notice } from '../../components/ui';
 import { supabase } from '../../lib/supabase';
 import { DRIVER_LIVE, TERMS_URL, decodePolyline, haversineKm, intlPhone, placeFromBooking, rpc } from '../../lib/api';
 import { watchPosition } from '../../lib/device';
+import { startDriverTracking, stopDriverTracking } from '../../lib/backgroundLocation';
 import { describeItems } from '../../data';
 import { usePolling } from '../../hooks';
 import { useApp } from '../../state';
@@ -53,13 +54,25 @@ export default function DriverHome() {
 
   // Track location while online (or on a job) and share it.
   useEffect(() => {
-    if (!online && !job) return undefined;
+    if (!online && !job) {
+      stopDriverTracking();
+      return undefined;
+    }
     let sub;
     let alive = true;
+    // Background GPS keeps the customer's map live while the driver navigates in another app.
+    // If the driver says no to "Allow all the time", the app still sends GPS while it's open.
+    let background = false;
+    startDriverTracking()
+      .then((on) => {
+        background = on;
+        if (!on && alive) setToast({ text: 'Keep Mooovv open while you drive so customers can track you', tone: 'error' });
+      })
+      .catch((e) => setError(e.message));
     watchPosition((p) => {
       setPos(p);
       const now = Date.now();
-      if (now - lastSent.current > 5000) {
+      if (!background && now - lastSent.current > 5000) {
         lastSent.current = now;
         rpc('update_location', { p_lat: p.lat, p_lng: p.lng, p_heading: p.heading }).catch(() => {});
       }
