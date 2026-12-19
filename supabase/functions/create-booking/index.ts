@@ -33,6 +33,12 @@ serve(async (req) => {
   const { data: profile } = await admin.from('profiles').select('full_name, email').eq('id', user.id).single();
   if (method === 'card' && !profile?.email) throw new HttpError(400, 'Add your email in Account to pay by card');
 
+  // On demand only: don't take a booking (or a payment) when no driver is free to do it.
+  const { data: avail } = await admin.rpc('availability', { p_lat: pickup.lat, p_lng: pickup.lng });
+  if (!((avail ?? []) as { vehicle_type: string }[]).some((a) => a.vehicle_type === vt.id)) {
+    throw new HttpError(409, `No ${vt.name.toLowerCase()} drivers are free near you right now. Try another vehicle.`);
+  }
+
   const r = await route(pickup, dropoff);
   if (r.distance_km < 0.2) throw new HttpError(400, 'Pickup and drop-off are the same place');
   if (r.distance_km > 500) throw new HttpError(400, 'That trip is too long for Mooovv right now');

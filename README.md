@@ -120,20 +120,22 @@ You get a link that installs Moove on any Android phone. Share it with test driv
 
 For Google Play / App Store: `npx eas-cli build --profile production`, then `eas submit` (Google Play $25 once; Apple $99/year).
 
-## How jobs reach drivers
+## How jobs reach drivers (on demand)
 
-Like Uber, each request is offered to **one driver at a time**: the nearest driver who is online, approved, has the right vehicle, isn't on a job, and whose phone sent its location recently. They get a push notification and a countdown (25 seconds by default) to accept.
+People want a driver now, so the app never lets them book and then wait for nothing:
 
-- They decline, the time runs out, they go offline or they hand the job back: it goes to the next nearest driver, and they aren't offered that job again.
-- Nobody free nearby: the request waits and goes to the first suitable driver who comes online or finishes a job (checked every 5 seconds). If nobody takes it within `request_expiry_min`, it expires and any card payment is refunded.
+- **Before booking**, each vehicle shows whether a driver is free near the pickup and how many minutes away. Vehicles with nobody free are greyed out ("None free nearby right now"), and the server refuses those bookings too, so no card is charged.
+- **When they book**, the job goes to the **3 nearest free drivers at once** (`offer_batch`). The first to accept gets it. Each has 20 seconds (`offer_seconds`).
+- The search starts within **8 km** of the pickup (`start_radius_km`) and widens by 8 km every 20 seconds (`widen_every_s`), up to `search_radius_km`.
+- A driver who declines, lets the timer run out, goes offline or hands the job back isn't asked again. The next nearest drivers are asked straight away. New offers are checked every 5 seconds.
+- If nobody accepts within **3 minutes** (`request_expiry_min`), the job expires, the customer is told, and any card payment is refunded.
 
-This all happens in the database (`supabase/migrations/20261219000300_dispatch.sql`), so it works even when the driver's app is in the background.
+"Free" means approved, online, phone location sent in the last 3 minutes (`location_fresh_min`), not on a job and not looking at another offer. All of this runs in the database (`supabase/migrations/20261219000300_dispatch.sql`), so it works even when a driver's app is in the background. All the numbers above are in the `settings` table.
 
 ## Changing prices
 
 Supabase → Table editor:
 - `vehicle_types`: base fare and per-km price (in **cents**) per vehicle.
-- `settings.offer_seconds` (default 25): how long a driver has to accept a job before it moves to the next nearest driver. `settings.search_radius_km` (default 30): how far from the pickup drivers are offered jobs. `settings.location_fresh_min` (default 3): drivers whose phone hasn't sent a location for this long aren't offered jobs.
 - `settings`: platform fee %, loader price, minimum fare, search radius, how long requests wait before expiring.
 
 Changes apply instantly, no app update needed.

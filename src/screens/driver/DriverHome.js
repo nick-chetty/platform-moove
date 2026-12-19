@@ -28,10 +28,10 @@ export default function DriverHome() {
 
   const [pos, setPos] = useState(null);
   const [offer, setOffer] = useState(null);
-  const [offerSecs, setOfferSecs] = useState(25);
+  const [offerSecs, setOfferSecs] = useState(20);
   const [now, setNow] = useState(Date.now());
   const firstSeen = useRef({});
-  const offerSecsRef = useRef(25);
+  const offerSecsRef = useRef(20);
   offerSecsRef.current = offerSecs;
   const [job, setJob] = useState(null);
   const [customer, setCustomer] = useState(null);
@@ -239,7 +239,7 @@ export default function DriverHome() {
         ) : request ? (
           <>
             <View style={styles.offerTop}>
-              <Text style={styles.kicker}>NEW JOB · OFFERED TO YOU</Text>
+              <Text style={styles.kicker}>NEW JOB · FIRST TO ACCEPT</Text>
               <Text style={[styles.secs, secsLeft <= 5 && { color: C.danger }]}>{secsLeft}s</Text>
             </View>
             <View style={styles.timer}><View style={[styles.timerFill, { width: `${(secsLeft / offerSecs) * 100}%` }]} /></View>
@@ -263,7 +263,7 @@ export default function DriverHome() {
           <View style={{ paddingTop: online ? 0 : 30 }}>
             <Text style={styles.title}>{online ? 'Looking for jobs…' : "You're offline"}</Text>
             <Text style={styles.sub}>
-              {online ? `When you're the nearest free ${vehicle?.name?.toLowerCase() || 'driver'}, jobs pop up here for you to accept. Keep Mooovv open.` : 'Tap GO to start getting jobs near you.'}
+              {online ? `Jobs near you pop up here. Accept fast, the nearest free drivers are asked at the same time. Keep Mooovv open.` : 'Tap GO to start getting jobs near you.'}
             </Text>
             <View style={styles.vehicleRow}>
               <Icon name={vehicle?.icon || 'truck'} size={28} color={C.ink} />

@@ -53,11 +53,21 @@ export default function ChooseScreen({ pickup, dropoff, initialVehicleId, initia
   // A tow needs no loaders.
   useEffect(() => { if (towing && helpers) setHelpers(0); }, [towing]);
 
+  // On demand: a vehicle can only be booked when a driver is free for it right now.
+  const freeNow = (v) => (optionFor(v.id)?.free_drivers ?? 0) > 0;
+  const bookable = (v, l = load) => vehicleFits(v, l) && freeNow(v);
+  const best = (l) => vehicles.find((v) => bookable(v, l)) || recommendVehicle(l, vehicles);
+
+  // Once availability is in, move off a vehicle nobody is free for.
+  useEffect(() => {
+    if (quote && vehicle && !bookable(vehicle)) setVehicleId(best(load).id);
+  }, [quote]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const toggleItem = (id) => {
     const next = { ...cart, [id]: cart[id] ? 0 : 1 };
     setCart(next);
     const nl = loadSummary(next);
-    if (nl.count && vehicle && !vehicleFits(vehicle, nl)) setVehicleId(recommendVehicle(nl, vehicles).id);
+    if (nl.count && vehicle && !bookable(vehicle, nl)) setVehicleId(best(nl).id);
   };
 
   const book = async () => {
@@ -112,7 +122,8 @@ export default function ChooseScreen({ pickup, dropoff, initialVehicleId, initia
           </ScrollView>
 
           {vehicles.map((v) => {
-            const ok = vehicleFits(v, load);
+            const fitsLoad = vehicleFits(v, load);
+            const ok = fitsLoad && (!quote || freeNow(v));
             const on = v.id === vehicle?.id;
             const o = optionFor(v.id);
             return (
@@ -123,9 +134,9 @@ export default function ChooseScreen({ pickup, dropoff, initialVehicleId, initia
                 <View style={{ flex: 1 }}>
                   <Text style={styles.optName}>{v.name}</Text>
                   <Text style={styles.optMeta}>
-                    {o?.eta_min != null ? `${o.eta_min} min away · drop-off ${clockIn(o.eta_min + tripMin)}` : quote ? 'No drivers nearby yet' : ' '}
+                    {o?.eta_min != null ? `${o.eta_min} min away · drop-off ${clockIn(o.eta_min + tripMin)}` : quote ? 'None free nearby right now' : ' '}
                   </Text>
-                  <Text style={styles.optFits} numberOfLines={1}>{ok ? v.fits : whyNotFits(v, load)}</Text>
+                  <Text style={styles.optFits} numberOfLines={1}>{!fitsLoad ? whyNotFits(v, load) : v.fits}</Text>
                 </View>
                 {o ? <Text style={styles.optPrice}>{rands(o.price_cents)}</Text> : loadingQuote ? <ActivityIndicator color={C.faint} /> : null}
               </Pressable>
@@ -153,9 +164,9 @@ export default function ChooseScreen({ pickup, dropoff, initialVehicleId, initia
             )}
           </View>
           <Button
-            title={selected ? `Book ${vehicle.name} · ${rands(selected.price_cents)}` : 'Getting prices…'}
+            title={!selected ? 'Getting prices…' : freeNow(vehicle) ? `Book ${vehicle.name} · ${rands(selected.price_cents)}` : 'No drivers free right now'}
             onPress={book}
-            disabled={!selected || !vehicleFits(vehicle, load) || loadingQuote}
+            disabled={!selected || !bookable(vehicle) || loadingQuote}
             loading={booking}
           />
         </View>

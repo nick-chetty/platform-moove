@@ -13,7 +13,7 @@ import { useApp } from '../state';
 
 const COPY = {
   awaiting_payment: ['Finish paying', 'Your Mooovv is reserved. Pay by card to send it to drivers.'],
-  requested: ['Finding your driver…', 'Asking the nearest free driver to accept'],
+  requested: ['Finding your driver…', 'Asking the nearest free drivers'],
   accepted: ['Driver on the way', 'Have your items ready at the door'],
   arrived: ['Your driver is here', 'Meet them at the pickup'],
   loading: ['Loading up', 'Your items are going on board'],

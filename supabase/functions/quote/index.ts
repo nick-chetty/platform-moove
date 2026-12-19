@@ -1,6 +1,6 @@
-// Prices and arrival times for every vehicle type on a route.
+// Prices, and how soon a free driver can be there, for every vehicle type on a route.
 import { checkPoint, json, readJson, requireUser, serve } from '../_shared/http.ts';
-import { haversineKm, route } from '../_shared/maps.ts';
+import { route } from '../_shared/maps.ts';
 import { cleanHelpers, loadPricing, price } from '../_shared/pricing.ts';
 
 serve(async (req) => {
@@ -10,21 +10,16 @@ serve(async (req) => {
   const dropoff = checkPoint(b.dropoff, 'drop-off');
   const helpers = cleanHelpers(b.helpers);
 
-  const fresh = new Date(Date.now() - 5 * 60_000).toISOString();
-  const [r, { types, settings }, online] = await Promise.all([
+  const [r, { types, settings }, avail] = await Promise.all([
     route(pickup, dropoff),
     loadPricing(admin),
-    admin.from('drivers').select('vehicle_type, lat, lng').eq('status', 'approved').eq('online', true).gte('location_at', fresh),
+    admin.rpc('availability', { p_lat: pickup.lat, p_lng: pickup.lng }),
   ]);
 
-  // Nearest online driver per vehicle type → rough ETA at ~30 km/h.
-  const nearest: Record<string, number> = {};
-  for (const d of online.data ?? []) {
-    if (d.lat == null || d.lng == null) continue;
-    const km = haversineKm(pickup, { lat: d.lat, lng: d.lng });
-    if (km <= Number(settings.search_radius_km) && (nearest[d.vehicle_type] == null || km < nearest[d.vehicle_type])) {
-      nearest[d.vehicle_type] = km;
-    }
+  // Free drivers (online, not on a job) per vehicle type → rough ETA at ~30 km/h on roads.
+  const free: Record<string, { count: number; km: number }> = {};
+  for (const a of (avail.data ?? []) as { vehicle_type: string; free_count: number; nearest_km: number }[]) {
+    free[a.vehicle_type] = { count: a.free_count, km: a.nearest_km };
   }
 
   return json({
@@ -33,7 +28,8 @@ serve(async (req) => {
     options: types.map((vt) => ({
       vehicle_type: vt.id,
       ...price(vt, settings, r.distance_km, helpers),
-      eta_min: nearest[vt.id] == null ? null : Math.max(2, Math.round(nearest[vt.id] * 1.3 * 2)),
+      free_drivers: free[vt.id]?.count ?? 0,
+      eta_min: free[vt.id] == null ? null : Math.max(2, Math.round(free[vt.id].km * 1.3 * 2)),
     })),
   });
 });
