@@ -106,7 +106,7 @@ h1,h2,h3{margin:0;letter-spacing:-.03em}
 .eta{position:absolute;left:5%;bottom:6%;background:#000;color:#fff;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center}
 .eta i{width:8px;height:8px;border-radius:50%;background:#3ddc84;display:block}
 @media(max-width:900px){.hero{padding-top:96px}.hero .wrap{grid-template-columns:minmax(0,1fr);gap:32px}.book{max-width:none}}
-@media(max-width:560px){.tab{flex:1 1 0;padding:0 4px;font-size:13px}.quote .btn{width:100%}}
+@media(max-width:560px){.tab{flex:0 0 auto;padding:0 13px;font-size:13px}.quote .btn{width:100%}}
 </style>
 <section class="hero" id="top">
   <div class="wrap">
@@ -188,7 +188,7 @@ section.blk{padding:96px 0}
 #vehicles{background:var(--tile)}
 .vhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
 .vhead p{margin:0;color:var(--sub);max-width:28rem}
-.vgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:40px;perspective:900px}
+.vgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:40px;perspective:900px}
 .vc{background:#fff;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:8px;border:0;text-align:left;cursor:pointer;transform-style:preserve-3d;transition:box-shadow .3s;will-change:transform}
 .vc:hover{box-shadow:0 24px 50px rgba(0,0,0,.12)}
 .vc svg{width:84px;height:52px}
@@ -197,7 +197,6 @@ section.blk{padding:96px 0}
 .vc .km{display:block;color:var(--sub);font-size:14px}
 .vc .go{margin-top:8px;font-weight:700;font-size:14px;display:inline-flex;gap:6px;align-items:center}
 .vc .go::after{content:"→";transition:transform .25s}.vc:hover .go::after{transform:translateX(4px)}
-@media(max-width:1100px){.vgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.vgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.vc{padding:16px}}
 </style>
 <section class="blk" id="vehicles">
@@ -266,7 +265,7 @@ section.blk{padding:96px 0}
     <div class="stats" id="stats">
       <div class="stat"><b><span class="count" data-to="80">80</span>%</b><span>of every fare is yours</span></div>
       <div class="stat"><b>Weekly</b><span>payouts to your bank</span></div>
-      <div class="stat"><b><span class="count" data-to="5">5</span></b><span>vehicle types, bakkie to tipper</span></div>
+      <div class="stat"><b><span class="count" data-to="6">6</span></b><span>vehicle types, bakkie to tow truck</span></div>
       <div class="stat"><b>You</b><span>choose when you work</span></div>
     </div>
   </div>
@@ -374,6 +373,7 @@ footer .legal{border-top:1px solid #262626;margin-top:24px;padding-top:20px;colo
 {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const towSvg = '<svg viewBox="0 0 72 44" aria-hidden="true"><path d="M2 26 L44 20 V30 H2 Z" fill="#000"></path><path d="M10 20 Q12 12 20 12 H28 Q34 12 37 18 L38 20 Z" fill="#FF5A36"></path><path d="M46 12 H56 L64 22 V32 H46 Z" fill="#000"></path><rect x="2" y="28" width="62" height="4" fill="#000"></rect><circle cx="16" cy="36" r="6" fill="#fff" stroke="#FF5A36" stroke-width="4"></circle><circle cx="56" cy="36" r="6" fill="#fff" stroke="#FF5A36" stroke-width="4"></circle></svg>';
   const truckSvg = '<svg viewBox="0 0 72 44" aria-hidden="true"><rect x="2" y="6" width="44" height="26" rx="3" fill="#000"></rect><path d="M46 12 H56 L64 22 V32 H46 Z" fill="#000"></path><circle cx="16" cy="36" r="6" fill="#fff" stroke="#FF5A36" stroke-width="4"></circle><circle cx="56" cy="36" r="6" fill="#fff" stroke="#FF5A36" stroke-width="4"></circle></svg>';
 
   const V = [
@@ -382,11 +382,13 @@ footer .legal{border-top:1px solid #262626;margin-top:24px;padding-top:20px;colo
     { id: 'flatbed', tab: 'Flatbed', name: 'Flatbed', fits: 'Long items, planks, sheds' },
     { id: 'furniture', tab: 'Truck', name: 'Furniture truck', fits: 'Full house move' },
     { id: 'tipper', tab: 'Tipper', name: 'Tipper truck', fits: 'Rubble, sand, garden refuse' },
+    { id: 'tow', tab: 'Tow', name: 'Tow truck', fits: 'Car, bakkie or motorbike', go: 'Book a tow', tow: true },
   ];
   const FAQ = [
     ['How is the price worked out?', 'It depends on the vehicle, the distance on the road route and how many loaders you add. The app shows the full price before you book, so there are no surprises.'],
+    ['Can you tow my car?', 'Yes. Pick Tow truck and a rollback tow truck takes your car, bakkie or motorbike wherever it needs to go, whether it has broken down or you have just bought it.'],
     ['Can I cancel?', 'Yes, free of charge until loading starts. Card payments are refunded automatically.'],
-    ['What do I need to drive with Mooovv?', "Your own bakkie, van or truck, a valid driver's licence, the vehicle licence disc, and a PrDP for heavier trucks. You upload photos in the app."],
+    ['What do I need to drive with Mooovv?', "Your own bakkie, van, truck or tow truck, a valid driver's licence, the vehicle licence disc, and a PrDP for heavier trucks. You upload photos in the app."],
     ['When do drivers get paid?', "Card earnings are paid to your bank account weekly. On cash jobs you keep the cash and Mooovv's fee comes off your next payout."],
     ['Where does Mooovv work?', 'We are starting in Durban and surrounds, from Ballito to Amanzimtoti and inland to Hillcrest.'],
   ];
@@ -407,12 +409,12 @@ footer .legal{border-top:1px solid #262626;margin-top:24px;padding-top:20px;colo
   });
   const tabEls = $$('.tab', tabs);
 
-  $('#vgrid').innerHTML = V.map((v, i) => `<button class="vc" type="button" data-i="${i}">${truckSvg}<h3>${v.name}</h3><span class="fits">${v.fits}</span><span class="go">Book a ${v.tab.toLowerCase()}</span></button>`).join('');
+  $('#vgrid').innerHTML = V.map((v, i) => `<button class="vc" type="button" data-i="${i}">${v.tow ? towSvg : truckSvg}<h3>${v.name}</h3><span class="fits">${v.fits}</span><span class="go">${v.go || 'Book a ' + v.tab.toLowerCase()}</span></button>`).join('');
   $$('.vc').forEach((c) => c.addEventListener('click', () => { setVehicle(+c.dataset.i); $('#top').scrollIntoView({ behavior: anim ? 'smooth' : 'auto' }); }));
 
   $('#faqs').innerHTML = FAQ.map(([q, a], i) => `<div class="q"><button type="button" aria-expanded="false" aria-controls="a${i}" id="q${i}">${q}<span class="pl" aria-hidden="true"></span></button><div class="a" id="a${i}" role="region" aria-labelledby="q${i}"><p>${a}</p></div></div>`).join('');
 
-  const word = '<span>Bakkie</span><i></i><span>Panel van</span><i></i><span>Flatbed</span><i></i><span>Furniture truck</span><i></i><span>Tipper</span><i></i><span>Loaders</span><i></i>';
+  const word = '<span>Bakkie</span><i></i><span>Panel van</span><i></i><span>Flatbed</span><i></i><span>Furniture truck</span><i></i><span>Tipper</span><i></i><span>Tow truck</span><i></i><span>Loaders</span><i></i>';
   $('#mq').innerHTML = word + word + word + word;
 
   // ---------- Vehicle picker ----------
@@ -445,7 +447,7 @@ footer .legal{border-top:1px solid #262626;margin-top:24px;padding-top:20px;colo
   const sheet = $('#sheet'), panel = $('.panel', sheet);
   let lastFocus = null;
   function renderOpts() {
-    $('#opts').innerHTML = V.map((v, i) => `<button class="opt" type="button" data-i="${i}" aria-pressed="${i === cur}">${truckSvg}<span class="nm"><b>${v.name}</b><span>${v.fits}</span></span></button>`).join('');
+    $('#opts').innerHTML = V.map((v, i) => `<button class="opt" type="button" data-i="${i}" aria-pressed="${i === cur}">${v.tow ? towSvg : truckSvg}<span class="nm"><b>${v.name}</b><span>${v.fits}</span></span></button>`).join('');
     $$('.opt').forEach((o) => o.addEventListener('click', () => { setVehicle(+o.dataset.i); $$('.opt').forEach((x) => x.setAttribute('aria-pressed', x === o ? 'true' : 'false')); $('#sheetGo').textContent = `Continue with ${V[cur].name}`; }));
   }
   function openSheet() {

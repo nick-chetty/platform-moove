@@ -5,12 +5,12 @@ import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import MooveMap from '../components/MooveMap';
 import { Button, Notice, Pill, RoundButton, Stepper, Grabber } from '../components/ui';
 import { C, R, shadow, rands, clockIn } from '../theme';
-import { ITEMS, loadSummary, vehicleFits, recommendVehicle } from '../data';
+import { ITEMS, loadSummary, vehicleFits, recommendVehicle, whyNotFits } from '../data';
 import { addressOf, decodePolyline, fn } from '../lib/api';
 import { openCheckout, paymentReturnUrl } from '../lib/payments';
 import { useApp } from '../state';
 
-const ITEM_PILLS = ['couch', 'bed', 'fridge', 'washer', 'wardrobe', 'boxes', 'rubble', 'garden'];
+const ITEM_PILLS = ['couch', 'bed', 'fridge', 'washer', 'wardrobe', 'boxes', 'rubble', 'garden', 'car', 'motorbike'];
 const SHEET = 0.62;
 
 export default function ChooseScreen({ pickup, dropoff, initialVehicleId, initialHelpers = 0, onBack, onBooked, onNeedEmail }) {
@@ -48,6 +48,10 @@ export default function ChooseScreen({ pickup, dropoff, initialVehicleId, initia
   const optionFor = (id) => quote?.options?.find((o) => o.vehicle_type === id);
   const selected = vehicle ? optionFor(vehicle.id) : null;
   const tripMin = quote?.route?.duration_min ?? 0;
+  const towing = !!vehicle?.tow;
+
+  // A tow needs no loaders.
+  useEffect(() => { if (towing && helpers) setHelpers(0); }, [towing]);
 
   const toggleItem = (id) => {
     const next = { ...cart, [id]: cart[id] ? 0 : 1 };
@@ -121,7 +125,7 @@ export default function ChooseScreen({ pickup, dropoff, initialVehicleId, initia
                   <Text style={styles.optMeta}>
                     {o?.eta_min != null ? `${o.eta_min} min away · drop-off ${clockIn(o.eta_min + tripMin)}` : quote ? 'No drivers nearby yet' : ' '}
                   </Text>
-                  <Text style={styles.optFits} numberOfLines={1}>{ok ? v.fits : 'Too small for your items'}</Text>
+                  <Text style={styles.optFits} numberOfLines={1}>{ok ? v.fits : whyNotFits(v, load)}</Text>
                 </View>
                 {o ? <Text style={styles.optPrice}>{rands(o.price_cents)}</Text> : loadingQuote ? <ActivityIndicator color={C.faint} /> : null}
               </Pressable>
@@ -140,11 +144,13 @@ export default function ChooseScreen({ pickup, dropoff, initialVehicleId, initia
                 </Pressable>
               ))}
             </View>
-            <View style={styles.loaders}>
-              <Icon name="account-group" size={18} color={C.ink} />
-              <Text style={styles.loadersText}>Loaders</Text>
-              <Stepper value={helpers} onChange={setHelpers} max={4} />
-            </View>
+            {towing ? null : (
+              <View style={styles.loaders}>
+                <Icon name="account-group" size={18} color={C.ink} />
+                <Text style={styles.loadersText}>Loaders</Text>
+                <Stepper value={helpers} onChange={setHelpers} max={4} />
+              </View>
+            )}
           </View>
           <Button
             title={selected ? `Book ${vehicle.name} · ${rands(selected.price_cents)}` : 'Getting prices…'}

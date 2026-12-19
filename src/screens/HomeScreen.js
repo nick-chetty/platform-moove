@@ -8,8 +8,8 @@ import { useApp } from '../state';
 import { useRecentPlaces } from '../hooks';
 import { C, R } from '../theme';
 
-const TILE_LABEL = { bakkie: 'Bakkie', van: 'Van', flatbed: 'Flatbed', furniture: 'Truck', tipper: 'Tipper' };
-const TILES = ['bakkie', 'van', 'furniture', 'tipper'];
+const TILE_LABEL = { bakkie: 'Bakkie', van: 'Van', flatbed: 'Flatbed', furniture: 'Truck', tipper: 'Tipper', tow: 'Tow' };
+const TILES = ['bakkie', 'van', 'furniture', 'tipper', 'tow'];
 
 export default function HomeScreen({ onSearch, onDrive }) {
   const { profile, vehicles } = useApp();
@@ -44,7 +44,7 @@ export default function HomeScreen({ onSearch, onDrive }) {
             .map((v) => (
               <Pressable key={v.id} style={styles.tileWrap} onPress={() => onSearch({ vehicleId: v.id })}>
                 <View style={styles.tile}>
-                  <Icon name={v.icon} size={40} color={C.ink} />
+                  <Icon name={v.icon} size={34} color={C.ink} />
                 </View>
                 <Text style={styles.tileLabel}>{TILE_LABEL[v.id] || v.name}</Text>
               </Pressable>
@@ -56,6 +56,8 @@ export default function HomeScreen({ onSearch, onDrive }) {
           <View style={{ flexDirection: 'row', paddingHorizontal: 16 }}>
             <Promo dark title="Moving house?" text="Furniture truck + 2 loaders. They carry, you relax." cta="Book now" icon="home-export-outline"
               onPress={() => onSearch({ vehicleId: 'furniture', helpers: 2 })} />
+            <Promo title="Car won't start?" text="Tow trucks for cars, bakkies and motorbikes." cta="Get a tow" icon="tow-truck"
+              onPress={() => onSearch({ vehicleId: 'tow' })} />
             <Promo title="Clearing rubble?" text="Tippers for sand, rubble and garden refuse." cta="Get a tipper" icon="dump-truck"
               onPress={() => onSearch({ vehicleId: 'tipper' })} />
             <Promo title="Got a bakkie?" text="Earn money moving stuff in your free time." cta="Drive with Mooovv" icon="steering" onPress={onDrive} />
@@ -92,7 +94,7 @@ const styles = StyleSheet.create({
   nowText: { marginLeft: 6, fontWeight: '600', fontSize: 15, color: C.ink },
   h2: { fontSize: 20, fontWeight: '700', color: C.ink },
   tiles: { flexDirection: 'row', justifyContent: 'space-between' },
-  tileWrap: { width: '23%', alignItems: 'center' },
+  tileWrap: { width: '18.5%', alignItems: 'center' },
   tile: { width: '100%', aspectRatio: 1, borderRadius: R.lg, backgroundColor: C.tile, alignItems: 'center', justifyContent: 'center' },
   tileLabel: { marginTop: 6, fontSize: 13, fontWeight: '600', color: C.ink },
   promo: { width: 250, borderRadius: R.lg, padding: 18, marginRight: 12 },
