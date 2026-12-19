@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "I move at month-end, exactly when you charge extra, and my bakkie guy does a flat move for less than your truck while my friends carry everything down the stairs for free. R1,450 plus loaders is more than a week of my wages, so I'm not paying that.",
+  "objection": "It costs too much for someone on my money, and if they break my fridge coming down two floors with no lift, Mooovv won't pay. With my own guy at least I know him and can go knock on his door.",
+  "would_change_my_mind": "If my bakkie guy let me down at month-end and a bakkie with one loader was about R350 with no month-end extra, I'd try it once.",
+  "price_too_cheap": 150,
+  "price_cheap": 250,
+  "price_expensive": 400,
+  "price_too_expensive": 550
+}

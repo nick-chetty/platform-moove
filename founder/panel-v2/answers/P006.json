@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "When I move flat it's a whole load, not one couch, and at R350 a trip plus R150 for a loader I'd be paying for three or four trips. My bakkie guy does the whole move for one price and my friends carry for a few drinks, so this costs me double for something I already have sorted.",
+  "objection": "It's priced per trip, and every trip a loader is another R150, so a full flat move adds up fast. If something gets broken nobody pays me back, and I don't have home contents cover.",
+  "would_change_my_mind": "A flat-move price for the whole morning, unlimited trips within 10 km, with the stairs carry included for around R600, cheaper than what my bakkie guy charges.",
+  "price_too_cheap": 120,
+  "price_cheap": 200,
+  "price_expensive": 300,
+  "price_too_expensive": 400
+}

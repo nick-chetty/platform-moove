@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "If I pay R1,800 for a second-hand couch, I'm not paying another R420 just to fetch it. First I ask the family group if someone's brother-in-law has a bakkie, or I get a local guy off Gumtree for R250 cash.",
+  "objection": "R420 feels steep for one item, and if they drop my fridge Mooovv says it's not their problem. With the local guy I'd at least know who to shout at.",
+  "would_change_my_mind": "A flat price around R250 to R300 for a single item across town, with some basic damage cover included, plus someone in my family group saying they used it and it went fine.",
+  "price_too_cheap": 120,
+  "price_cheap": 220,
+  "price_expensive": 350,
+  "price_too_expensive": 450
+}

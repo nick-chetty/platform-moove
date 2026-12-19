@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "It's brand new in Durban, so there are no reviews from anyone I know. I'm not letting strangers from an app I've never heard of haul a fridge up two flights of stairs to my flat. The price is fine and the R150 loader is exactly what I'd need, but I'd rather pay more for a mover my friends have used.",
+  "objection": "They don't pay out for damage, so if the loader scrapes my walls or drops the fridge on the stairs, I carry all of it. And there's not a single review yet to tell me whether these drivers are careful.",
+  "would_change_my_mind": "A solid number of real reviews, or a friend I trust telling me they used it and the loader got their stuff up the stairs without damage.",
+  "price_too_cheap": 200,
+  "price_cheap": 400,
+  "price_expensive": 800,
+  "price_too_expensive": 1200
+}

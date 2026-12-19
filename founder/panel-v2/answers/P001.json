@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": true,
+  "purchases_first_month": 2,
+  "reason_code": "timing",
+  "reason": "My lease ends this month, my mates can carry boxes but none of us has a bakkie, and R350 a trip with no month-end extra is nothing on my income. I'd book two trips, one for the big stuff and one for the rest, and skip the loader because my friends are doing the lifting.",
+  "objection": "Mooovv won't pay out if a stranger's bakkie cracks my TV or something goes missing. A photo and a reply within 3 days doesn't get my stuff back, so I'd ride along or follow the load myself and keep anything valuable in my own car.",
+  "would_change_my_mind": "If a driver took a few hours to accept on a month-end Saturday, or someone I know had a bad experience, I'd hire a proper moving bakkie for the day instead.",
+  "price_too_cheap": 150,
+  "price_cheap": 250,
+  "price_expensive": 600,
+  "price_too_expensive": 900
+}

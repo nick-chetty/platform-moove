@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "R350 is a lot of money for me, and my bakkie guy does a short trip for cash for less, especially after I phone around and make him beat the other okes. 'Fixed price, no haggling' sounds good for them, not for me, because haggling is how I save.",
+  "objection": "If they break my fridge, nobody pays. My cousin's bakkie guy at least feels some shame and sorts it out. And it's card only, but I deal in cash.",
+  "would_change_my_mind": "If it was around R200 for the trip, or if my guy was busy and I needed the item collected that same day before the seller sold it to someone else.",
+  "price_too_cheap": 100,
+  "price_cheap": 180,
+  "price_expensive": 300,
+  "price_too_expensive": 400
+}

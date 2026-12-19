@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "If I find a R700 couch on Marketplace, I'm not paying R420 to move it, plus R150 a loader to get it up two flights of stairs. I'll ask the seller to drop it off for a couple hundred or WhatsApp a bakkie oke and pay cash after I haggle.",
+  "objection": "The total is nearly what the item costs, and the price goes up at month-end, which is when I actually have money. On top of that, if the driver damages my stuff, nobody pays out.",
+  "would_change_my_mind": "A bakkie for a short trip at around R250 all-in, with one guy who helps carry it up the stairs and no month-end surcharge.",
+  "price_too_cheap": 120,
+  "price_cheap": 220,
+  "price_expensive": 350,
+  "price_too_expensive": 500
+}

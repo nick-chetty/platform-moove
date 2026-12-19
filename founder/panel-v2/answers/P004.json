@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I need a bakkie maybe twice a year, and when I do I WhatsApp my guy. He knows me, he's cheaper, and he'll help carry it without a separate R150 charge. R350 won't break me, but I've got no reason to switch from someone I already trust.",
+  "objection": "If the driver drops my fridge, Mooovv doesn't pay out. So what am I paying extra for? With my guy I at least know where he lives and he wants my repeat business.",
+  "would_change_my_mind": "My guy not being available on a day I actually need something moved urgently. Then I'd try it as a backup.",
+  "price_too_cheap": 150,
+  "price_cheap": 250,
+  "price_expensive": 450,
+  "price_too_expensive": 650
+}

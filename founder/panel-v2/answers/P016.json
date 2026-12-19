@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "If I buy a R1,200 couch I can't pay R350 plus R150 to get it up two flights of stairs, because that's nearly half the price of the couch. I'd ask the seller to drop it off for a bit extra, or find a bakkie guy on Marketplace and haggle him down to R200-250 cash, with my mate helping me carry it.",
+  "objection": "R500 all in for a second-floor flat is too much for me, and it's card only so I can't haggle or pay cash. If they break it, nobody pays out, so I'm not really getting more than the cash guy gives me.",
+  "would_change_my_mind": "A trip with loading for around R250-300 all in, or being able to pay cash, for when I can't get a mate or the seller to help.",
+  "price_too_cheap": 100,
+  "price_cheap": 200,
+  "price_expensive": 300,
+  "price_too_expensive": 450
+}

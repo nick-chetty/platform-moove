@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "My lease ends at month-end and I have one shot at this move. I'm not betting it on a brand-new app with no reviews when I can get a bakkie guy off Facebook that a friend has already used, and my friends do the carrying anyway.",
+  "objection": "Will the driver actually pitch up on the 31st when every bakkie in Durban is booked? If he cancels last minute I'm stuck with a flat full of boxes, and if he drops my fridge Mooovv won't pay out. So what am I actually getting from the app?",
+  "would_change_my_mind": "A no-show guarantee: if the driver doesn't arrive, Mooovv gets me another one within the hour or refunds me and pays something toward the trouble, plus real reviews from people who've used it.",
+  "price_too_cheap": 200,
+  "price_cheap": 350,
+  "price_expensive": 600,
+  "price_too_expensive": 900
+}

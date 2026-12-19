@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "R350 is more than I paid for half the stuff I buy on Marketplace, and this month my petrol and load-shedding money is already stretched. I'd rather ask my cousin's friend with a bakkie for R150 and petrol, or pay the seller a bit to drop it off.",
+  "objection": "It costs nearly as much as the couch itself, plus R150 if I need help with the stairs, and if the driver breaks something nobody pays me back. And I'm still giving a stranger my address.",
+  "would_change_my_mind": "If a short trip was around R200 including someone to help carry, I'd use it next time a guy I know can't help.",
+  "price_too_cheap": 100,
+  "price_cheap": 180,
+  "price_expensive": 280,
+  "price_too_expensive": 380
+}

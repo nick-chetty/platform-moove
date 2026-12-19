@@ -1,0 +1,95 @@
+{
+ "n": 20,
+ "seed": 7,
+ "customer": {
+  "business": "Mooovv (an on-demand app to book a bakkie, van or truck with optional loaders in Durban)",
+  "target": "Durban adults (22 to 55) without a bakkie who occasionally need something big moved: a second-hand buy, a flat move, rubble or a stuck car",
+  "where": "Durban (eThekwini): Berea, Glenwood, Morningside, Umhlanga, Westville, Pinetown, Chatsworth, Phoenix, Amanzimtoti",
+  "age": [
+   22,
+   55
+  ],
+  "segments": [
+   {
+    "name": "Lower income, renting",
+    "share": 0.35,
+    "income": [
+     60000,
+     180000
+    ]
+   },
+   {
+    "name": "Middle income professional",
+    "share": 0.45,
+    "income": [
+     180000,
+     480000
+    ]
+   },
+   {
+    "name": "Higher income homeowner",
+    "share": 0.2,
+    "income": [
+     480000,
+     1200000
+    ]
+   }
+  ],
+  "behaviours": [
+   {
+    "name": "Marketplace bargain buyer",
+    "share": 0.22,
+    "how": "Buys second-hand furniture and appliances on Facebook Marketplace and Gumtree and has to collect them."
+   },
+   {
+    "name": "Month-end flat mover",
+    "share": 0.18,
+    "how": "Moves flat every year or two, usually at month-end, with friends helping."
+   },
+   {
+    "name": "Has a bakkie guy",
+    "share": 0.15,
+    "how": "Already knows a bakkie owner from WhatsApp or a cousin and calls him first."
+   },
+   {
+    "name": "Haggler",
+    "share": 0.13,
+    "how": "Always phones three people and negotiates the price down in cash."
+   },
+   {
+    "name": "Renovator / garden clean-up",
+    "share": 0.12,
+    "how": "Does DIY renovations and garden work and needs rubble or refuse taken away."
+   },
+   {
+    "name": "Reads every review",
+    "share": 0.1,
+    "how": "Won't use a new app or service without ratings from people they trust."
+   },
+   {
+    "name": "Small business owner",
+    "share": 0.1,
+    "how": "Runs a small shop or side business and sometimes delivers stock or furniture to customers."
+   }
+  ],
+  "objections": [
+   "I know a bakkie guy who's cheaper",
+   "Will the driver actually pitch up?",
+   "What if they break or steal my stuff?",
+   "R420 is a lot for one couch",
+   "I don't trust giving a stranger my address",
+   "I'd rather pay cash and haggle",
+   "I only need this once or twice a year",
+   "Do they carry it up the stairs?"
+  ],
+  "habits": [
+   "you scroll Facebook Marketplace most evenings",
+   "you live in a second-floor flat with no lift",
+   "your lease ends at the end of the month",
+   "you use Uber or Bolt to get around",
+   "you ask your family WhatsApp group before trying anything new",
+   "your load-shedding and petrol budget is tight this month"
+  ]
+ },
+ "pitch": "Mooovv Same-Day Bakkie, new in Durban: bought a couch, fridge or bed on Marketplace or Gumtree? Book a verified bakkie in a few taps and it comes to the seller's door, usually within the hour.\nAbout R350 for a trip of up to 10 km, a fixed price you see before booking, so there's no haggling. Add a loader to carry it up the stairs for R150.\nLaunch month: no weekend, month-end or evening extras on bakkie trips until 31 January.\nNo driver, no charge: you pay nothing unless a driver accepts. If your driver is more than 30 minutes late, you can cancel free.\nThe driver photographs your item at pickup and drop-off in the app, so there's a record if anything goes wrong, and every report gets an answer within 3 days.\nDrivers are verified independent owner-drivers rated by every customer; you track them live and pay by card.\nMooovv doesn't pay out for damage: each side carries its own risk, so check your home contents cover for valuable items."
+}

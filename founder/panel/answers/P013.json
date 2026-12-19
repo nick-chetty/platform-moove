@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I already have a guy I use for my deliveries, and he knows if he breaks something he sorts it out. A new app where a stranger gets my address and my customer's address, and nobody pays out if a couch arrives scratched, isn't worth switching for.",
+  "objection": "If something gets damaged on the way to my customer, I'm the one paying for it, and 'each side carries its own risk' tells me Mooovv won't stand behind its drivers. Plus I'm giving strangers my address and my customers' addresses.",
+  "would_change_my_mind": "Damage cover on the trip, even optional for a small fee, up to a few thousand rand, so I'm not out of pocket if a driver breaks my stock.",
+  "price_too_cheap": 200,
+  "price_cheap": 300,
+  "price_expensive": 550,
+  "price_too_expensive": 750
+}

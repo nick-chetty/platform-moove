@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "R420 for one couch is a lot when my cousin knows a guy with a bakkie who'll do it for R200 cash if I ask around. I'd check the family group first and only use an app if nobody can help.",
+  "objection": "If they break my fridge nobody pays, so why pay more than the guy down the road who also won't pay? At least with him I can bargain.",
+  "would_change_my_mind": "A price close to R250 for a short trip, or someone in my family WhatsApp saying they used it and it was fine and cheap.",
+  "price_too_cheap": 120,
+  "price_cheap": 220,
+  "price_expensive": 350,
+  "price_too_expensive": 480
+}

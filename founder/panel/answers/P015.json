@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "I've got rubble and garden refuse piling up from my renovation and no bakkie, so I'd try it once for a load. Rubble can't really get broken, so the no-payout thing matters less for me, but I'd check with the family group first and only book if nobody has a horror story.",
+  "objection": "A stranger coming onto my property: what if the loaders help themselves to tools or materials lying around, and Mooovv says it's not their problem? Also it doesn't say whether they'll actually take rubble to the dump, or just move it from A to B.",
+  "would_change_my_mind": "If they won't do rubble or garden refuse to the tip, or the price for that comes out much higher than the R420 shown, I won't bother. I'll just call the local bakkie guy my uncle uses.",
+  "price_too_cheap": 150,
+  "price_cheap": 300,
+  "price_expensive": 550,
+  "price_too_expensive": 800
+}

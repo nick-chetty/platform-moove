@@ -1,0 +1,222 @@
+[
+ {
+  "id": "P001",
+  "name": "Omar",
+  "age": 22,
+  "segment": "Higher income homeowner",
+  "income": 829000,
+  "behaviour": "Month-end flat mover",
+  "behaviour_how": "Moves flat every year or two, usually at month-end, with friends helping.",
+  "objection": "What if they break or steal my stuff?",
+  "habit": "your lease ends at the end of the month"
+ },
+ {
+  "id": "P002",
+  "name": "Raj",
+  "age": 40,
+  "segment": "Middle income professional",
+  "income": 181000,
+  "behaviour": "Small business owner",
+  "behaviour_how": "Runs a small shop or side business and sometimes delivers stock or furniture to customers.",
+  "objection": "I only need this once or twice a year",
+  "habit": "you ask your family WhatsApp group before trying anything new"
+ },
+ {
+  "id": "P003",
+  "name": "Emil",
+  "age": 45,
+  "segment": "Middle income professional",
+  "income": 363000,
+  "behaviour": "Renovator / garden clean-up",
+  "behaviour_how": "Does DIY renovations and garden work and needs rubble or refuse taken away.",
+  "objection": "I'd rather pay cash and haggle",
+  "habit": "you live in a second-floor flat with no lift"
+ },
+ {
+  "id": "P004",
+  "name": "Owen",
+  "age": 54,
+  "segment": "Higher income homeowner",
+  "income": 1164000,
+  "behaviour": "Has a bakkie guy",
+  "behaviour_how": "Already knows a bakkie owner from WhatsApp or a cousin and calls him first.",
+  "objection": "I know a bakkie guy who's cheaper",
+  "habit": "you use Uber or Bolt to get around"
+ },
+ {
+  "id": "P005",
+  "name": "Sana",
+  "age": 47,
+  "segment": "Middle income professional",
+  "income": 299000,
+  "behaviour": "Month-end flat mover",
+  "behaviour_how": "Moves flat every year or two, usually at month-end, with friends helping.",
+  "objection": "I only need this once or twice a year",
+  "habit": "you scroll Facebook Marketplace most evenings"
+ },
+ {
+  "id": "P006",
+  "name": "Maya",
+  "age": 52,
+  "segment": "Lower income, renting",
+  "income": 136000,
+  "behaviour": "Month-end flat mover",
+  "behaviour_how": "Moves flat every year or two, usually at month-end, with friends helping.",
+  "objection": "I know a bakkie guy who's cheaper",
+  "habit": "you live in a second-floor flat with no lift"
+ },
+ {
+  "id": "P007",
+  "name": "Selin",
+  "age": 26,
+  "segment": "Higher income homeowner",
+  "income": 1189000,
+  "behaviour": "Reads every review",
+  "behaviour_how": "Won't use a new app or service without ratings from people they trust.",
+  "objection": "Do they carry it up the stairs?",
+  "habit": "you live in a second-floor flat with no lift"
+ },
+ {
+  "id": "P008",
+  "name": "Ruby",
+  "age": 29,
+  "segment": "Lower income, renting",
+  "income": 101000,
+  "behaviour": "Haggler",
+  "behaviour_how": "Always phones three people and negotiates the price down in cash.",
+  "objection": "I know a bakkie guy who's cheaper",
+  "habit": "you scroll Facebook Marketplace most evenings"
+ },
+ {
+  "id": "P009",
+  "name": "Nora",
+  "age": 22,
+  "segment": "Middle income professional",
+  "income": 350000,
+  "behaviour": "Month-end flat mover",
+  "behaviour_how": "Moves flat every year or two, usually at month-end, with friends helping.",
+  "objection": "Will the driver actually pitch up?",
+  "habit": "your lease ends at the end of the month"
+ },
+ {
+  "id": "P010",
+  "name": "Fatima",
+  "age": 23,
+  "segment": "Lower income, renting",
+  "income": 68000,
+  "behaviour": "Haggler",
+  "behaviour_how": "Always phones three people and negotiates the price down in cash.",
+  "objection": "R420 is a lot for one couch",
+  "habit": "you ask your family WhatsApp group before trying anything new"
+ },
+ {
+  "id": "P011",
+  "name": "Tariq",
+  "age": 46,
+  "segment": "Middle income professional",
+  "income": 225000,
+  "behaviour": "Marketplace bargain buyer",
+  "behaviour_how": "Buys second-hand furniture and appliances on Facebook Marketplace and Gumtree and has to collect them.",
+  "objection": "I don't trust giving a stranger my address",
+  "habit": "your lease ends at the end of the month"
+ },
+ {
+  "id": "P012",
+  "name": "Felix",
+  "age": 45,
+  "segment": "Lower income, renting",
+  "income": 117000,
+  "behaviour": "Has a bakkie guy",
+  "behaviour_how": "Already knows a bakkie owner from WhatsApp or a cousin and calls him first.",
+  "objection": "Will the driver actually pitch up?",
+  "habit": "you use Uber or Bolt to get around"
+ },
+ {
+  "id": "P013",
+  "name": "Zoe",
+  "age": 51,
+  "segment": "Higher income homeowner",
+  "income": 826000,
+  "behaviour": "Small business owner",
+  "behaviour_how": "Runs a small shop or side business and sometimes delivers stock or furniture to customers.",
+  "objection": "I don't trust giving a stranger my address",
+  "habit": "you scroll Facebook Marketplace most evenings"
+ },
+ {
+  "id": "P014",
+  "name": "Dev",
+  "age": 31,
+  "segment": "Middle income professional",
+  "income": 211000,
+  "behaviour": "Has a bakkie guy",
+  "behaviour_how": "Already knows a bakkie owner from WhatsApp or a cousin and calls him first.",
+  "objection": "I'd rather pay cash and haggle",
+  "habit": "your load-shedding and petrol budget is tight this month"
+ },
+ {
+  "id": "P015",
+  "name": "Yusuf",
+  "age": 38,
+  "segment": "Middle income professional",
+  "income": 324000,
+  "behaviour": "Renovator / garden clean-up",
+  "behaviour_how": "Does DIY renovations and garden work and needs rubble or refuse taken away.",
+  "objection": "What if they break or steal my stuff?",
+  "habit": "you ask your family WhatsApp group before trying anything new"
+ },
+ {
+  "id": "P016",
+  "name": "Theo",
+  "age": 23,
+  "segment": "Lower income, renting",
+  "income": 85000,
+  "behaviour": "Marketplace bargain buyer",
+  "behaviour_how": "Buys second-hand furniture and appliances on Facebook Marketplace and Gumtree and has to collect them.",
+  "objection": "I'd rather pay cash and haggle",
+  "habit": "you live in a second-floor flat with no lift"
+ },
+ {
+  "id": "P017",
+  "name": "Alma",
+  "age": 23,
+  "segment": "Lower income, renting",
+  "income": 151000,
+  "behaviour": "Marketplace bargain buyer",
+  "behaviour_how": "Buys second-hand furniture and appliances on Facebook Marketplace and Gumtree and has to collect them.",
+  "objection": "I don't trust giving a stranger my address",
+  "habit": "your load-shedding and petrol budget is tight this month"
+ },
+ {
+  "id": "P018",
+  "name": "Freya",
+  "age": 27,
+  "segment": "Middle income professional",
+  "income": 389000,
+  "behaviour": "Haggler",
+  "behaviour_how": "Always phones three people and negotiates the price down in cash.",
+  "objection": "I don't trust giving a stranger my address",
+  "habit": "you ask your family WhatsApp group before trying anything new"
+ },
+ {
+  "id": "P019",
+  "name": "Harper",
+  "age": 45,
+  "segment": "Lower income, renting",
+  "income": 169000,
+  "behaviour": "Reads every review",
+  "behaviour_how": "Won't use a new app or service without ratings from people they trust.",
+  "objection": "I'd rather pay cash and haggle",
+  "habit": "you live in a second-floor flat with no lift"
+ },
+ {
+  "id": "P020",
+  "name": "Emma",
+  "age": 54,
+  "segment": "Middle income professional",
+  "income": 279000,
+  "behaviour": "Marketplace bargain buyer",
+  "behaviour_how": "Buys second-hand furniture and appliances on Facebook Marketplace and Gumtree and has to collect them.",
+  "objection": "R420 is a lot for one couch",
+  "habit": "you ask your family WhatsApp group before trying anything new"
+ }
+]

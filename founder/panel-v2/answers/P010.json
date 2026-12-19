@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "R350 just to move a couch I probably paid R1,500 for is way too much when I earn what I earn. I'd rather ask the family group if someone's cousin has a bakkie, or phone a few guys and get it done for R200 cash.",
+  "objection": "Fixed price and card only means I can't bargain or pay cash, and if they break my stuff nobody pays me anything, so what am I really paying extra for?",
+  "would_change_my_mind": "If the short trip was about R200 and I could pay cash, and my family said they'd used it and it was fine.",
+  "price_too_cheap": 80,
+  "price_cheap": 150,
+  "price_expensive": 250,
+  "price_too_expensive": 350
+}

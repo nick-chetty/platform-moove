@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I'm not putting my address into an app so some stranger from a brand-new company I've never heard of rocks up at my flat, and when Mooovv says straight out they won't pay if anything gets damaged, why would I use them over a guy my cousin already knows? Plus I'd rather phone three bakkie guys and get it done for R300 cash than pay R420 at a fixed price.",
+  "objection": "A stranger gets my home address, and if he breaks my fridge or disappears with my couch, Mooovv just washes its hands of it. Verified by who? Nobody in my family WhatsApp group has used it.",
+  "would_change_my_mind": "Someone in my family group saying they used it and the driver was decent, plus Mooovv actually covering damage up to some amount instead of 'each side carries its own risk'.",
+  "price_too_cheap": 150,
+  "price_cheap": 250,
+  "price_expensive": 400,
+  "price_too_expensive": 550
+}

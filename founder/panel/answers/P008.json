@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "R420 for 10 km is too much when my bakkie guy does it for about R250 cash, and I can haggle him lower. Plus I only need something moved every few months, not this month.",
+  "objection": "If they break my fridge, Mooovv won't pay out, so why am I paying app prices for the same risk I get with my cheap guy? And then they charge extra at month-end, which is exactly when I'd be moving.",
+  "would_change_my_mind": "If it came out cheaper than my guy, around R250 for a short bakkie trip, or if they covered damage so I'm getting something extra for the money.",
+  "price_too_cheap": 120,
+  "price_cheap": 220,
+  "price_expensive": 350,
+  "price_too_expensive": 450
+}

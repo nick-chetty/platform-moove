@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": true,
+  "purchases_first_month": 2,
+  "reason_code": "need",
+  "reason": "My lease ends this month, I don't have a bakkie, and my friends can carry boxes but can't fit a bed and fridge in a Polo. R350 a trip with no month-end extra is fair, so I'd book two trips for the big stuff and keep a friend's uncle with a bakkie on standby in case it goes wrong.",
+  "objection": "It's new in Durban and it's month-end, when everyone is moving. 'No driver, no charge' doesn't help me if nobody accepts and I have to be out of the flat by 5pm. And if they drop my fridge, I'm on my own.",
+  "would_change_my_mind": "If I could book a driver for a set time a day or two ahead and they confirmed, instead of hoping someone accepts on the day, I'd book every trip through them and not bother with a backup.",
+  "price_too_cheap": 150,
+  "price_cheap": 250,
+  "price_expensive": 500,
+  "price_too_expensive": 750
+}

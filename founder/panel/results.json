@@ -1,0 +1,164 @@
+{
+ "business": "Mooovv (an on-demand app to book a bakkie, van or truck with optional loaders in Durban)",
+ "seed": 7,
+ "dealt": 20,
+ "answered": 20,
+ "skipped": [],
+ "buys": 3,
+ "passes": 17,
+ "buy_rate": 0.15,
+ "by_segment": [
+  [
+   "Higher income homeowner",
+   4,
+   0.25
+  ],
+  [
+   "Middle income professional",
+   9,
+   0.2222222222222222
+  ],
+  [
+   "Lower income, renting",
+   7,
+   0.0
+  ]
+ ],
+ "by_behaviour": [
+  [
+   "Renovator / garden clean-up",
+   2,
+   0.5
+  ],
+  [
+   "Month-end flat mover",
+   4,
+   0.25
+  ],
+  [
+   "Marketplace bargain buyer",
+   4,
+   0.25
+  ],
+  [
+   "Small business owner",
+   2,
+   0.0
+  ],
+  [
+   "Has a bakkie guy",
+   3,
+   0.0
+  ],
+  [
+   "Reads every review",
+   2,
+   0.0
+  ],
+  [
+   "Haggler",
+   3,
+   0.0
+  ]
+ ],
+ "by_income": [
+  [
+   "R169,000 to R350,000",
+   7,
+   0.2857142857142857
+  ],
+  [
+   "R350,000 and up",
+   7,
+   0.14285714285714285
+  ],
+  [
+   "under R169,000",
+   6,
+   0.0
+  ]
+ ],
+ "why_not": [
+  [
+   "trust",
+   6,
+   [
+    "When I deliver furniture it's my customer's stock, and if a stranger's driver scratches it and Mooovv pays nothing, I'm the one who pays. I already have a guy with a bakkie I phone a few times a year, and my cousin on the family group will lend his before I pay R420 to an app.",
+    "It's a brand-new app with no reviews from anyone I know, and I'm not letting strangers carry my fridge up two flights of stairs on that basis. When I need something moved I'll ask friends for a mover they've used, or use a company with a track record."
+   ],
+   [
+    "P002",
+    "P007"
+   ]
+  ],
+  [
+   "price",
+   6,
+   [
+    "I move at month-end, exactly when you charge extra, and my bakkie guy does a flat move for less than your truck while my friends carry everything down the stairs for free. R1,450 plus loaders is more than a week of my wages, so I'm not paying that.",
+    "R420 for 10 km is too much when my bakkie guy does it for about R250 cash, and I can haggle him lower. Plus I only need something moved every few months, not this month."
+   ],
+   [
+    "P006",
+    "P008"
+   ]
+  ],
+  [
+   "habit",
+   4,
+   [
+    "When I've got rubble or garden refuse, I phone one of the bakkie guys who park by the hardware store and we agree on a cash price, usually less than R420. With an app that sets a fixed price, and then adds R150 for every loader I need to get bags down two floors, I'd be paying more for something I already sort out myself.",
+    "I've got a bakkie guy on WhatsApp who does a couch run for about R300 cash and I trust him. I only need something moved a few times a year, so I'm not downloading a new app to pay more for a stranger."
+   ],
+   [
+    "P003",
+    "P004"
+   ]
+  ],
+  [
+   "need",
+   1,
+   [
+    "I only move every year or two, and when I do my friends help and someone borrows a bakkie, so this month I just don't have anything big to shift. I might keep the app in mind for a Marketplace couch, but I wouldn't book on a normal week."
+   ],
+   [
+    "P005"
+   ]
+  ]
+ ],
+ "why_yes": [
+  [
+   "need",
+   3,
+   [
+    "My lease ends this month and none of my mates has a bakkie, so I'd book one bakkie (maybe a truck) for moving day and my friends do the carrying. R420 or so is nothing next to the hassle, and seeing the price upfront helps.",
+    "My lease ends this month and I have to get my flat moved somehow, so I'd probably book the truck once, but only after I've checked what the cash bakkie guys on Gumtree are charging. Seeing the full price upfront and having a verified driver I can track is better than a random number off Marketplace."
+   ],
+   [
+    "P001",
+    "P011"
+   ]
+  ]
+ ],
+ "flip": [
+  "Some damage cover, even basic, included or as a cheap add-on, plus someone in the family group saying they used it and it went fine.",
+  "A clear rubble or refuse removal option with a fixed price that includes taking it down the stairs and dumping it, and that's no more than about R450 all in.",
+  "My guy not being available on a Saturday when I urgently need something moved, and Mooovv covering damage up to a reasonable amount.",
+  "Some basic damage cover included up to a set amount, or a cheap add-on for it, at the moment I actually have a Marketplace buy to collect.",
+  "If my bakkie guy let me down at month-end and a bakkie with one loader was about R350 with no month-end extra, I'd try it once.",
+  "A lot of real reviews (4.5 stars or more) from Durban people, ideally a friend vouching for it, plus some damage cover, even optional, that actually pays out for stair carries.",
+  "If it came out cheaper than my guy, around R250 for a short bakkie trip, or if they covered damage so I'm getting something extra for the money.",
+  "A no-show guarantee: if the driver doesn't arrive, Mooovv gets me another one within the hour or refunds me and pays something toward the trouble, plus real reviews from people who've used it.",
+  "A price close to R250 for a short trip, or someone in my family WhatsApp saying they used it and it was fine and cheap.",
+  "If my guy lets me down on a day I really need it, and Mooovv shows a driver is guaranteed to arrive or I get my money back, I'd try it once.",
+  "Damage cover on the trip, even optional for a small fee, up to a few thousand rand, so I'm not out of pocket if a driver breaks my stock.",
+  "My bakkie guy being unavailable on a day I really need it, plus a price close to what I pay in cash, around R300 for a short trip, and some cover if they break my stuff.",
+  "A bakkie for a short trip at around R250 all-in, with one guy who helps carry it up the stairs and no month-end surcharge.",
+  "A small bakkie trip for around R250 to R300 with some kind of damage cover included, plus reviews from Durban people I can actually check, so it's clearly better than asking around on Facebook.",
+  "Someone in my family group saying they used it and the driver was decent, plus Mooovv actually covering damage up to some amount instead of 'each side carries its own risk'.",
+  "Lots of real reviews from people in my area, or a friend telling me they used it and it went fine.",
+  "A flat price around R250 to R300 for a single item across town, with some basic damage cover included, plus someone in my family group saying they used it and it went fine."
+ ],
+ "purchases_first_month_per_buyer": 1.0,
+ "price_answers": 20
+}

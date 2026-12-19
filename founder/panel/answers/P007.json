@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "It's a brand-new app with no reviews from anyone I know, and I'm not letting strangers carry my fridge up two flights of stairs on that basis. When I need something moved I'll ask friends for a mover they've used, or use a company with a track record.",
+  "objection": "If they scrape my walls or drop my couch on the stairs, Mooovv won't pay out and I'm left chasing some independent driver I've never heard of. 'Each side carries its own risk' just tells me the risk is mine.",
+  "would_change_my_mind": "A lot of real reviews (4.5 stars or more) from Durban people, ideally a friend vouching for it, plus some damage cover, even optional, that actually pays out for stair carries.",
+  "price_too_cheap": 250,
+  "price_cheap": 400,
+  "price_expensive": 900,
+  "price_too_expensive": 1500
+}

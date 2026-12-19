@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I've got a bakkie guy on WhatsApp who'll do a couch run for maybe R250-R300 cash if I haggle, so R420 with surcharges on weekends and month-end doesn't make sense, especially with money this tight. Why would I pay an app more for a stranger?",
+  "objection": "If my fridge gets damaged, Mooovv won't pay anything, so what am I paying extra for? At least my guy I can shout at, and he'll sort it out because he knows my family.",
+  "would_change_my_mind": "My bakkie guy being unavailable on a day I really need it, plus a price close to what I pay in cash, around R300 for a short trip, and some cover if they break my stuff.",
+  "price_too_cheap": 150,
+  "price_cheap": 250,
+  "price_expensive": 380,
+  "price_too_expensive": 500
+}

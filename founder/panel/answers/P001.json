@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "My lease ends this month and none of my mates has a bakkie, so I'd book one bakkie (maybe a truck) for moving day and my friends do the carrying. R420 or so is nothing next to the hassle, and seeing the price upfront helps.",
+  "objection": "If the guy dents my fridge or one of my boxes disappears off the back, I'm on my own because Mooovv says it doesn't pay out. 'Verified' doesn't tell me much about a stranger driving off with my stuff.",
+  "would_change_my_mind": "If some kind of damage or theft cover was available, even as an optional add-on, I'd use it without thinking and probably book loaders too. Without it I'm only putting cheap stuff on the bakkie and moving the TV and laptop in my own car.",
+  "price_too_cheap": 200,
+  "price_cheap": 350,
+  "price_expensive": 800,
+  "price_too_expensive": 1200
+}

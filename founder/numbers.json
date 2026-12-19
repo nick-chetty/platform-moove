@@ -1,0 +1,104 @@
+{
+  "business": "Mooovv Same-Day Bakkie (Durban launch zone)",
+  "unit": "job",
+  "price": 70.0,
+  "variable": [
+    {
+      "label": "Paystack card fee on the full R350 fare (card only at launch: 2.9% x R350 + R1, + 15% VAT)",
+      "cost": 12.82
+    },
+    {
+      "label": "Paystack payout transfer to driver (R3 per weekly transfer, ~15 jobs per transfer)",
+      "cost": 0.2
+    },
+    {
+      "label": "Google Maps routes and search (mostly inside the monthly free cap) - estimate",
+      "cost": 1.0
+    },
+    {
+      "label": "SMS sign-in codes, spread over jobs - estimate",
+      "cost": 0.5
+    },
+    {
+      "label": "Launch-month busy-time waiver (~30% of jobs x ~R8 fee, averaged over year 1) - estimate",
+      "cost": 0.2
+    }
+  ],
+  "fixed_monthly": [
+    {
+      "label": "Supabase Pro ($25 at ~R18.50/$) - FX estimate",
+      "cost": 463
+    },
+    {
+      "label": "Apple Developer ($99/yr, monthly share)",
+      "cost": 153
+    },
+    {
+      "label": "Domain mooovv.com - estimate",
+      "cost": 25
+    },
+    {
+      "label": "Business email - estimate",
+      "cost": 130
+    },
+    {
+      "label": "Support phone and data - estimate",
+      "cost": 300
+    },
+    {
+      "label": "Bookkeeping - estimate",
+      "cost": 800
+    },
+    {
+      "label": "Ongoing marketing (social ads, flyers) - founder's choice, estimate",
+      "cost": 3000
+    },
+    {
+      "label": "Founder salary (Nick works unpaid while employed full-time)",
+      "cost": 0
+    }
+  ],
+  "startup": [
+    {
+      "label": "Company registration (CIPC) and bank account - estimate",
+      "cost": 500
+    },
+    {
+      "label": "Lawyer review of terms and driver agreement - estimate",
+      "cost": 6000
+    },
+    {
+      "label": "Google Play developer account ($25)",
+      "cost": 463
+    },
+    {
+      "label": "Driver recruitment: flyers, vehicle stickers, R200 sign-on bonus x 30 drivers - estimate",
+      "cost": 8000
+    },
+    {
+      "label": "Launch marketing - estimate",
+      "cost": 8000
+    },
+    {
+      "label": "Real-world pilot test - estimate",
+      "cost": 2000
+    }
+  ],
+  "days_per_month": 30,
+  "capacity_per_day": 120,
+  "plan_per_day": 30,
+  "ramp_per_day": [
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    15,
+    18,
+    20,
+    23,
+    26,
+    30
+  ]
+}

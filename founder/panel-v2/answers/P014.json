@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I've already got a bakkie guy on WhatsApp who'll do a short run for cash, and I can talk him down to around R250. With petrol and load-shedding eating my budget this month, I'm not paying R350 by card to a stranger.",
+  "objection": "R350 for under 10 km feels steep when I can haggle in cash, and if they break my fridge Mooovv won't pay out anyway, so what am I really paying extra for?",
+  "would_change_my_mind": "My guy not being available on the day I really need something moved fast, or the price coming down to around R250.",
+  "price_too_cheap": 120,
+  "price_cheap": 200,
+  "price_expensive": 300,
+  "price_too_expensive": 400
+}
